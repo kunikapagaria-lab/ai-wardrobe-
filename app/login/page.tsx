@@ -18,7 +18,7 @@ export default function LoginPage() {
       const res = await fetch("/api/auto-login", { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Couldn't start the demo.");
-      router.push("/wardrobe");
+      router.push("/closet");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't start the demo.");

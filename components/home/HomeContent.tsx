@@ -152,11 +152,11 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
         </p>
         <div className="flex justify-center gap-4">
           <Link
-            href={isLoggedIn ? "/wardrobe" : "/login"}
+            href={isLoggedIn ? "/closet" : "/login"}
             className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold shadow-md transition-transform hover:scale-[1.02]"
             style={{ background: "var(--w-primary)", color: "var(--w-primary-text)" }}
           >
-            {isLoggedIn ? "Go to Wardrobe" : "View live demo"}
+            {isLoggedIn ? "Open your closet" : "View live demo"}
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
@@ -202,8 +202,8 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                 </div>
               </div>
             </div>
-            <Link href="/wardrobe" className="text-sm font-semibold" style={{ color: "var(--w-accent)" }}>
-              Go to your wardrobe →
+            <Link href="/closet" className="text-sm font-semibold" style={{ color: "var(--w-accent)" }}>
+              Open your closet →
             </Link>
           </div>
         </section>

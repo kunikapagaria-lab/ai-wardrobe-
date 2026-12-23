@@ -139,10 +139,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider" style={{ background: "var(--primary-light)", color: "var(--primary-dark)" }}>
-            Preview
-          </span>
-          <h1 className="font-display text-3xl tracking-tight mt-1" style={{ color: "var(--text)" }}>Your closet</h1>
+          <h1 className="font-display text-3xl tracking-tight" style={{ color: "var(--text)" }}>Your closet</h1>
           <p className="text-sm" style={{ color: "var(--text-muted)" }}>Walk the rails, tap pieces onto the podium to build an outfit.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -151,7 +148,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
             {flat ? "Hanging view" : "Flat view"}
           </button>
           <button type="button" onClick={openUpload} className="closet-action closet-action-primary"><Plus className="w-4 h-4" /> Add pieces</button>
-          <Link href="/wardrobe" className="closet-action">Classic wardrobe</Link>
+          <Link href="/wardrobe" className="closet-action">All items</Link>
         </div>
       </div>
 

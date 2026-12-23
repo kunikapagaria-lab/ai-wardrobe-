@@ -22,8 +22,8 @@ const LOGGED_OUT_NAV: NavItem[] = [HOME_NAV, { href: "/login", label: "Live demo
 // was too many); on mobile the row scrolls, so they stay inline there.
 export const LOGGED_IN_NAV: NavItem[] = [
   HOME_NAV,
-  { href: "/wardrobe", label: "Wardrobe", icon: Shirt },
   { href: "/closet", label: "Closet", icon: DoorOpen },
+  { href: "/wardrobe", label: "All items", icon: Shirt, secondary: true },
   { href: "/try-on", label: "Try-On", icon: Sparkles, secondary: true },
   { href: "/outfits", label: "Style AI", icon: Sparkles },
   { href: "/insights", label: "Insights", icon: ChartNoAxesColumn, secondary: true },
