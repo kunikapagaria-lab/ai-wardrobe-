@@ -39,6 +39,16 @@ async function chat(params: Omit<ChatParams, "stream">) {
   }
 }
 
+// The model occasionally returns truncated or malformed JSON; surface a
+// readable message instead of "Unexpected token ..." from JSON.parse.
+function parseModelJson<T>(json: string): T {
+  try {
+    return JSON.parse(json) as T;
+  } catch {
+    throw new Error("The AI gave an unreadable answer — please try again.");
+  }
+}
+
 async function fetchImageAsBase64(url: string): Promise<{ base64: string; mime: string }> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
@@ -81,7 +91,7 @@ export async function analyzeClothing(photoUrl: string): Promise<ClothingTags> {
   const match = text.match(/\{[\s\S]*\}/);
   if (!match) throw new Error("Invalid AI response");
 
-  const tags = JSON.parse(match[0]) as ClothingTags;
+  const tags = parseModelJson<ClothingTags>(match[0]);
   if (!tags.colors) tags.colors = ["unknown"];
   if (!tags.style) tags.style = ["casual"];
   if (!tags.occasion) tags.occasion = ["casual"];
@@ -119,7 +129,7 @@ export async function analyzeOutfitPhoto(photoUrl: string): Promise<OutfitPhotoA
   const text = response.choices[0]?.message?.content ?? "";
   const match = text.match(/\{[\s\S]*\}/);
   if (!match) throw new Error("Invalid AI response");
-  return JSON.parse(match[0]) as OutfitPhotoAnalysis;
+  return parseModelJson<OutfitPhotoAnalysis>(match[0]);
 }
 
 interface WardrobeItem {
@@ -167,7 +177,7 @@ Rules:
   const text = response.choices[0]?.message?.content ?? "";
   const match = text.match(/\[[\s\S]*\]/);
   if (!match) return [];
-  return JSON.parse(match[0]) as OutfitCombo[];
+  return parseModelJson<OutfitCombo[]>(match[0]);
 }
 
 interface MixMatchCombo {
@@ -203,7 +213,7 @@ Return ONLY a JSON array: [{"item_ids": ["id1","id2"], "headline": "short catchy
   const text = response.choices[0]?.message?.content ?? "";
   const match = text.match(/\[[\s\S]*\]/);
   if (!match) return [];
-  return JSON.parse(match[0]) as MixMatchCombo[];
+  return parseModelJson<MixMatchCombo[]>(match[0]);
 }
 
 interface ShoppingCombo {
@@ -276,5 +286,5 @@ Rules:
   const text = response.choices[0]?.message?.content ?? "";
   const match = text.match(/\[[\s\S]*\]/);
   if (!match) return [];
-  return JSON.parse(match[0]) as ShoppingCombo[];
+  return parseModelJson<ShoppingCombo[]>(match[0]);
 }

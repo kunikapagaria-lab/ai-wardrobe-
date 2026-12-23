@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Shuffle, ShoppingBag, Bookmark } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Shuffle, ShoppingBag, Bookmark, AlertTriangle, RotateCw } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { ShoppingSuggestionCard } from "@/components/shop/ShoppingSuggestionCard";
 import { ProductPickerDialog } from "@/components/shop/ProductPickerDialog";
@@ -35,24 +35,45 @@ export default function ShopPage() {
   const [suggestions, setSuggestions] = useState<ShoppingSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [fetched, setFetched] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Only the latest request may update the page — a slow earlier response
+  // must not overwrite the result of a newer Refresh.
+  const requestRef = useRef(0);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [loadingImageIds, setLoadingImageIds] = useState<Set<string>>(new Set());
   const [stylePreference, setStylePreference] = useState("");
   const [browsingSuggestion, setBrowsingSuggestion] = useState<ShoppingSuggestion | null>(null);
 
+  const requestSuggestions = async (wardrobe: ClothingItem[], preference: string): Promise<ShoppingSuggestion[]> => {
+    const res = await fetch("/api/shop-recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ wardrobe, count: 4, stylePreference: preference }),
+    });
+    // A gateway timeout or crash returns HTML, not JSON — don't show "Unexpected token <".
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) throw new Error(data?.error ?? "The AI is taking too long — please try again.");
+    return data.suggestions ?? [];
+  };
+
   const fetchSuggestions = async (wardrobe: ClothingItem[] = items, preference: string = stylePreference) => {
     if (wardrobe.length < MIN_ITEMS) return;
+    const requestId = ++requestRef.current;
     setLoading(true);
+    setError(null);
     try {
-      const res = await fetch("/api/shop-recommend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wardrobe, count: 4, stylePreference: preference }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      let result: ShoppingSuggestion[];
+      try {
+        result = await requestSuggestions(wardrobe, preference);
+      } catch {
+        // One quiet automatic retry — most failures are a busy model or a
+        // malformed answer that a second attempt fixes.
+        await new Promise((r) => setTimeout(r, 1500));
+        result = await requestSuggestions(wardrobe, preference);
+      }
+      if (requestId !== requestRef.current) return;
 
-      const initial: ShoppingSuggestion[] = data.suggestions ?? [];
+      const initial: ShoppingSuggestion[] = result;
       setSuggestions(initial);
       setLoading(false);
       setFetched(true);
@@ -83,7 +104,8 @@ export default function ShopPage() {
           });
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't get shopping suggestions");
+      if (requestId !== requestRef.current) return;
+      setError(err instanceof Error ? err.message : "Couldn't get shopping suggestions");
       setLoading(false);
       setFetched(true);
     }
@@ -193,7 +215,24 @@ export default function ShopPage() {
 
               {loading && <ShopGridSkeleton />}
 
-              {!loading && suggestions.length > 0 && (
+              {!loading && error && (
+                <div role="alert" className="rounded-2xl border p-5 flex flex-col items-center text-center gap-3" style={{ borderColor: "var(--border)", background: "white" }}>
+                  <AlertTriangle className="w-6 h-6" style={{ color: "var(--danger)" }} />
+                  <div>
+                    <p className="text-sm font-semibold" style={{ color: "var(--text)" }}>Couldn&apos;t load suggestions</p>
+                    <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>{error}</p>
+                  </div>
+                  <button
+                    onClick={() => fetchSuggestions()}
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold"
+                    style={{ background: "var(--primary)", color: "#fff" }}
+                  >
+                    <RotateCw className="w-3.5 h-3.5" /> Try again
+                  </button>
+                </div>
+              )}
+
+              {!loading && !error && suggestions.length > 0 && (
                 <div className="grid grid-cols-2 gap-4">
                   {suggestions.map((s) => (
                     <ShoppingSuggestionCard
@@ -215,7 +254,7 @@ export default function ShopPage() {
                 </div>
               )}
 
-              {!loading && fetched && suggestions.length === 0 && (
+              {!loading && !error && fetched && suggestions.length === 0 && (
                 <EmptyState icon={ShoppingBag} title="No suggestions yet" description="Try refreshing, or add a few more items to your wardrobe" />
               )}
             </>
