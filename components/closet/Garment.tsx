@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { useState } from "react";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import type { ClothingItem } from "@/types";
 
@@ -34,10 +35,12 @@ export function Garment({ item, selected, active, index, dimmed, onToggle }: Pro
   const hasCutout = !!item.thumbnail_url;
   const src = item.thumbnail_url ?? item.photo_url;
   const neverWorn = !item.last_worn_at;
+  // Added in the last minute (e.g. just uploaded): drop it onto its hanger once.
+  const [fresh] = useState(() => Date.now() - new Date(item.created_at).getTime() < 60_000);
 
   return (
     <div
-      className={`closet-garment ${hasCutout ? "closet-garment-cutout" : ""} ${active ? "closet-garment-active" : ""} ${selected ? "closet-garment-selected" : ""} ${dimmed ? "closet-dim" : ""}`}
+      className={`closet-garment ${hasCutout ? "closet-garment-cutout" : ""} ${active ? "closet-garment-active" : ""} ${selected ? "closet-garment-selected" : ""} ${dimmed ? "closet-dim" : ""} ${fresh ? "closet-garment-new" : ""}`}
       style={{ width: GARMENT_W, ["--sway-delay" as string]: `${(index % 7) * -0.6}s` }}
     >
       <button

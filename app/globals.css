@@ -397,7 +397,7 @@ body {
 
 .closet-hanger { display: block; margin: 0 auto; color: #7A5029; }
 .closet-cutout, .closet-polaroid { position: relative; display: block; width: 100%; }
-.closet-cutout { display: block; }
+.closet-cutout { display: block; filter: drop-shadow(0 7px 5px rgba(60, 35, 10, 0.28)); }
 .closet-polaroid { background: #fff; padding: 6px 6px 22px; box-shadow: 0 6px 12px rgba(60, 35, 10, 0.25); transform: rotate(-1.5deg); }
 .closet-polaroid > img { position: absolute; inset: 6px 6px 22px 6px; width: calc(100% - 12px); height: calc(100% - 28px); border-radius: 2px; }
 .closet-clip { display: block; width: 14px; height: 26px; margin: 0 auto -10px; position: relative; z-index: 2; border-radius: 3px; background: linear-gradient(#C9A97F, #8F5A32); box-shadow: 0 2px 3px rgba(0,0,0,0.3); }
@@ -405,9 +405,6 @@ body {
 .closet-tag { display: inline-block; margin-top: 2px; font-size: 9px; padding: 1px 7px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); }
 .closet-onpodium { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--primary); color: #fff; white-space: nowrap; }
 .closet-garment-selected .closet-cutout, .closet-garment-selected .closet-polaroid { opacity: 0.55; }
-
-/* Older cutouts were saved on a white background; multiply makes that white take on the wall colour. */
-.closet-garment-cutout { mix-blend-mode: multiply; }
 
 .closet-ghost { display: block; text-decoration: none; opacity: 0.7; transform: none; }
 .closet-ghost-box { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed var(--primary); border-radius: 14px; color: var(--primary-dark); background: rgba(255,255,255,0.4); }
@@ -417,12 +414,8 @@ body {
 .closet-spotlight { position: absolute; top: -10px; left: 50%; width: 300px; height: 380px; transform: translateX(-50%); pointer-events: none;
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 244, 214, 0.95) 0%, rgba(255, 244, 214, 0.45) 40%, rgba(255, 244, 214, 0) 72%);
   clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
-/* No z-index here on purpose: a stacking context would isolate the multiply blend below from the room background. */
-.closet-display { position: relative; order: 1; width: 210px; margin-bottom: -18px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 280px; justify-content: flex-end; }
-.closet-piece { position: relative; width: 200px; height: 150px; mix-blend-mode: multiply; }
-.closet-piece-x { position: absolute; top: 0; right: 0; width: 26px; height: 26px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; }
-.closet-piece-x:hover { background: var(--danger); color: #fff; }
-.closet-empty { align-self: center; text-align: center; font-size: 13px; color: var(--text-secondary); padding: 0 16px; margin-bottom: 70px; }
+.closet-display { position: relative; order: 1; width: 210px; height: 310px; margin-bottom: -26px; }
+.closet-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: var(--text-secondary); padding: 0 16px 60px; }
 .closet-podium-disc { position: relative; order: 2; width: 250px; height: 54px; border-radius: 50%;
   background: radial-gradient(ellipse at 50% 30%, #F6E8CF, #C9A97F 70%, #A07848); box-shadow: 0 -2px 0 #fff3 inset, 0 10px 0 #8F5A32, 0 18px 18px rgba(60, 35, 10, 0.35); }
 .closet-podium-shadow { order: 3; width: 290px; height: 18px; border-radius: 50%; margin-top: 14px; background: radial-gradient(ellipse, rgba(60, 35, 10, 0.3), transparent 70%); }
@@ -456,9 +449,9 @@ body {
 .closet-shelf-row::-webkit-scrollbar { display: none; }
 .closet-shelf-board { height: 9px; border-radius: 0 0 6px 6px; background: linear-gradient(#B88A5A, #7A5029); box-shadow: 0 5px 8px rgba(60,35,10,0.28); }
 .closet-shelf-empty { display: block; text-align: center; padding: 18px; border: 2px dashed var(--primary); border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--primary-dark); text-decoration: none; }
-.closet-tile { flex: none; width: 88px; position: relative; text-align: center; background: none; border: 0; padding: 0 0 6px; cursor: pointer; mix-blend-mode: multiply; }
+.closet-tile { flex: none; width: 88px; position: relative; text-align: center; background: none; border: 0; padding: 0 0 6px; cursor: pointer; }
 .closet-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 10px; }
-.closet-tile-img { position: relative; display: block; width: 88px; height: 88px; }
+.closet-tile-img { position: relative; display: block; width: 88px; height: 88px; filter: drop-shadow(0 4px 3px rgba(60, 35, 10, 0.3)); }
 .closet-tile-caption { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
 .closet-tile-selected .closet-tile-img { opacity: 0.5; }
 .closet-onpodium-tile { top: 2px; font-size: 9px; padding: 1px 6px; }
@@ -496,7 +489,22 @@ body {
 .closet-mini-skeleton { height: 330px; }
 .closet-mini-stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 230px; border-radius: 12px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 0%, rgba(255,244,214,0.95), rgba(251,245,234,0.6) 70%), #FBF5EA; }
-.closet-mini-pieces { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: -10px; mix-blend-mode: multiply; }
-.closet-mini-piece { position: relative; display: block; width: 96px; }
+.closet-mini-pieces { position: relative; z-index: 1; margin-bottom: -16px; }
 .closet-mini-disc { width: 130px; height: 28px; border-radius: 50%; margin-bottom: 10px; background: radial-gradient(ellipse at 50% 30%, #F6E8CF, #C9A97F 70%, #A07848); box-shadow: 0 6px 0 #8F5A32, 0 12px 12px rgba(60,35,10,0.3); }
 .closet-mini-why { margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Layered outfit (podium + runway minis) */
+.closet-outfit { position: relative; margin: 0 auto; }
+.closet-op { position: absolute; filter: drop-shadow(0 8px 7px rgba(60, 35, 10, 0.3)); }
+.closet-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; padding: 0; list-style: none; }
+.closet-chip-piece { display: inline-flex; align-items: center; gap: 5px; max-width: 150px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; text-transform: capitalize; }
+.closet-chip-piece:hover { border-color: var(--danger); color: var(--danger); }
+.closet-chip-piece:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Warm sand walls so white and cream pieces stand out against them */
+.closet-wall { background: linear-gradient(to bottom, #F1E4CE, #E8D5B6); }
+
+/* A piece you just uploaded drops onto its hanger */
+.closet-garment-new .closet-swing { animation: closet-drop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both, closet-sway 5.5s ease-in-out 0.9s infinite; }
+@keyframes closet-drop { from { transform: translateY(-60px) rotate(-6deg); opacity: 0; } to { transform: translateY(0) rotate(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .closet-garment-new .closet-swing { animation: none; } }

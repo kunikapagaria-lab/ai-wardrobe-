@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
 import Groq from "groq-sdk";
 import { requireUser } from "@/lib/require-auth";
+import { checkImageUrl } from "@/lib/safe-url";
 import { VISION_MODEL } from "@/lib/groq";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
@@ -144,6 +145,8 @@ export async function POST(req: NextRequest) {
     if (!photoUrl || !category) {
       return NextResponse.json({ error: "photoUrl and category required" }, { status: 400 });
     }
+    const urlError = await checkImageUrl(photoUrl, { allowExternal: false });
+    if (urlError) return NextResponse.json({ error: urlError }, { status: 400 });
 
     // Fetch the original image
     const imgRes = await fetch(photoUrl);

@@ -67,13 +67,13 @@ function lookKey(items: CanvasLookItem[]): string {
 
 // Items used to be saved with no name at all, so every card fell back to a bare
 // category label. Derive a readable default ("Cream Top") from the AI tags.
-function defaultItemName(tags: ClothingItem["tags"]): string {
+export function defaultItemName(tags: ClothingItem["tags"]): string {
   const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
   const color = tags.colors?.[0] && tags.colors[0] !== "unknown" ? cap(tags.colors[0]) : "";
   return [color, cap(tags.category ?? "item")].filter(Boolean).join(" ");
 }
 
-async function callApi<T>(path: string, body: object): Promise<T> {
+export async function callApi<T>(path: string, body: object): Promise<T> {
   const res = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

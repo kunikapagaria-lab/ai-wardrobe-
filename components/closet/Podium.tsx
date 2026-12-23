@@ -1,11 +1,10 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { Bookmark, Shirt, X, Loader2, Wand2, CalendarPlus } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/utils";
-import { slotOf } from "@/lib/closet";
+import { OutfitStage } from "./OutfitStage";
 import type { ClothingItem } from "@/types";
 
 export interface StyleNote {
@@ -25,13 +24,6 @@ interface Props {
   onRemove: (item: ClothingItem) => void;
   onClear: () => void;
   onSave: () => void;
-}
-
-// Shrink pieces as the outfit grows so a full look (outerwear, top, bottom, shoes…) still fits the stage.
-function pieceHeight(item: ClothingItem, count: number): number {
-  const small = ["shoes", "bag", "jewelry", "accessory"].includes(slotOf(item));
-  const base = count <= 2 ? 150 : count === 3 ? 125 : 100;
-  return small ? Math.min(base * 0.55, 76) : base;
 }
 
 const todayISO = () => {
@@ -67,34 +59,27 @@ export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismi
         <div className="closet-podium-shadow" aria-hidden="true" />
 
         <div className="closet-display" aria-live="polite">
-          <AnimatePresence initial={false}>
-            {pieces.map((item) => {
-              const label = item.name || CATEGORY_LABELS[item.tags.category] || item.tags.category;
-              return (
-                <motion.div
-                  key={item.id}
-                  layout={!reduce}
-                  initial={reduce ? false : { opacity: 0, y: 40, scale: 0.8 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -20, scale: 0.85 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 24 }}
-                  className="closet-piece"
-                  style={{ height: pieceHeight(item, pieces.length) }}
-                >
-                  <Image src={item.thumbnail_url ?? item.photo_url} alt={label} fill sizes="200px" className="object-contain" />
-                  <button type="button" onClick={() => onRemove(item)} aria-label={`Remove ${label} from the podium`} className="closet-piece-x">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-
+          <OutfitStage pieces={pieces} animate={!reduce} />
           {pieces.length === 0 && (
             <p className="closet-empty">Tap any garment on the rails to place it here.</p>
           )}
         </div>
       </div>
+
+      {pieces.length > 0 && (
+        <ul className="closet-chips" aria-label="Pieces on the podium">
+          {pieces.map((item) => {
+            const label = item.name || CATEGORY_LABELS[item.tags.category] || item.tags.category;
+            return (
+              <li key={item.id}>
+                <button type="button" onClick={() => onRemove(item)} aria-label={`Remove ${label} from the podium`} className="closet-chip-piece">
+                  <span className="truncate">{label}</span> <X className="w-3 h-3 shrink-0" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
         <button

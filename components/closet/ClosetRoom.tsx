@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { LayoutGrid, Rows3 } from "lucide-react";
+import { LayoutGrid, Rows3, Plus } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { toast } from "@/lib/toast";
 import { applySelection, matchesColor, podiumRank, zoneOf } from "@/lib/closet";
@@ -14,6 +14,7 @@ import { Shelf, type ShelfSection } from "./Shelf";
 import { SwatchBar } from "./SwatchBar";
 import { LooksWall } from "./LooksWall";
 import { Runway } from "./Runway";
+import { useUploadQueue } from "@/store/upload-queue";
 import type { ClothingItem } from "@/types";
 
 const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
@@ -30,6 +31,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
   const [saving, setSaving] = useState(false);
   const [styling, setStyling] = useState(false);
   const [note, setNote] = useState<StyleNote | null>(null);
+  const openUpload = useUploadQueue((s) => s.openPanel);
   const [colorFilter, setColorFilter] = useState<string | null>(initialColor);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
@@ -130,6 +132,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
             {flat ? <Rows3 className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
             {flat ? "Hanging view" : "Flat view"}
           </button>
+          <button type="button" onClick={openUpload} className="closet-action closet-action-primary"><Plus className="w-4 h-4" /> Add pieces</button>
           <Link href="/wardrobe" className="closet-action">Classic wardrobe</Link>
         </div>
       </div>

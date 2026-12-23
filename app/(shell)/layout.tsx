@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/lib/supabase/server";
 import { TopNav } from "@/components/layout/TopNav";
 import { Footer } from "@/components/layout/Footer";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
+import { UploadHost } from "@/components/upload/UploadHost";
 
 export default async function ShellLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -13,6 +14,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
       <main className={user ? "pb-20 md:pb-0" : undefined}>{children}</main>
       <Footer />
       {user && <MobileTabBar />}
+      {user && <UploadHost />}
     </div>
   );
 }

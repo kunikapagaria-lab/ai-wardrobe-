@@ -1,11 +1,11 @@
 "use client";
 import { useRef, useState } from "react";
-import Image from "next/image";
 import { Bookmark, Check, RotateCw, Sparkles, Upload } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { OCCASIONS } from "@/lib/utils";
 import { toast } from "@/lib/toast";
-import { normalizeOutfit, quickLooks, slotOf } from "@/lib/closet";
+import { normalizeOutfit, quickLooks } from "@/lib/closet";
+import { OutfitStage } from "./OutfitStage";
 import type { ClothingItem } from "@/types";
 
 interface RunwayOutfit {
@@ -22,12 +22,6 @@ interface Props {
 }
 
 const MIX = "mix";
-
-function miniHeight(item: ClothingItem, count: number): number {
-  const small = ["shoes", "bag", "jewelry", "accessory"].includes(slotOf(item));
-  const base = count <= 2 ? 84 : count === 3 ? 70 : 58;
-  return small ? Math.min(base * 0.55, 40) : base;
-}
 
 /** Style AI as a runway: one mini podium per suggested outfit. Tap one to bring it to the main podium. */
 export function Runway({ items, onBring }: Props) {
@@ -144,13 +138,7 @@ export function Runway({ items, onBring }: Props) {
           {outfits.map((o) => (
             <article key={o.id} className="closet-mini">
               <div className="closet-mini-stage">
-                <div className="closet-mini-pieces">
-                  {o.pieces.map((p) => (
-                    <span key={p.id} className="closet-mini-piece" style={{ height: miniHeight(p, o.pieces.length) }}>
-                      <Image src={p.thumbnail_url ?? p.photo_url} alt="" fill sizes="96px" loading="lazy" className="object-contain" />
-                    </span>
-                  ))}
-                </div>
+                <div className="closet-mini-pieces"><OutfitStage pieces={o.pieces} scale={0.62} /></div>
                 <div className="closet-mini-disc" aria-hidden="true" />
               </div>
               <h3 className="text-xs font-bold mt-2 capitalize truncate" style={{ color: "var(--text)" }}>{o.title}</h3>

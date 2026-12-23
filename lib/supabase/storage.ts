@@ -6,7 +6,7 @@ const BUCKET = "clothing-photos";
 export async function uploadPhoto(file: File, userId: string): Promise<string> {
   const supabase = createClient();
   const ext = file.name.split(".").pop() ?? "jpg";
-  const filename = `${userId}/${Date.now()}.${ext}`;
+  const filename = `${userId}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
 
   const { error } = await supabase.storage
     .from(BUCKET)
@@ -30,7 +30,7 @@ export async function uploadBase64(
   for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
   const blob = new Blob([ab], { type: `image/${ext}` });
 
-  const filename = `${userId}/cutouts/${Date.now()}.${ext}`;
+  const filename = `${userId}/cutouts/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
   const { error } = await supabase.storage
     .from(BUCKET)
     .upload(filename, blob, { contentType: `image/${ext}`, upsert: false });

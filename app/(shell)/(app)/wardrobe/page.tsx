@@ -48,7 +48,7 @@ function LookCard({ photo, onDelete }: { photo: OutfitPhoto; onDelete: (id: stri
 import { useWardrobeStore } from "@/store/wardrobe";
 import { ItemCard } from "@/components/wardrobe/ItemCard";
 import { ItemDetail } from "@/components/wardrobe/ItemDetail";
-import { UploadModal } from "@/components/wardrobe/UploadModal";
+import { useUploadQueue } from "@/store/upload-queue";
 import { WARDROBE_FILTERS, cn } from "@/lib/utils";
 
 type Tab = "pieces" | "looks";
@@ -56,7 +56,7 @@ type Tab = "pieces" | "looks";
 export default function WardrobePage() {
   const {
     items, outfitPhotos, loading, fetchAll,
-    addItem, addOutfitPhoto, deleteItem, deleteOutfitPhoto,
+    deleteItem, deleteOutfitPhoto,
     updateItem, toggleFavorite, logWear, generateCutouts,
   } = useWardrobeStore();
 
@@ -64,7 +64,7 @@ export default function WardrobePage() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [favOnly, setFavOnly] = useState(false);
-  const [showUpload, setShowUpload] = useState(false);
+  const openUpload = useUploadQueue((s) => s.openPanel);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const selectedItem = items.find((i) => i.id === selectedItemId) || null;
   const [generatingCutouts, setGeneratingCutouts] = useState(false);
@@ -87,11 +87,6 @@ export default function WardrobePage() {
     }
     return true;
   });
-
-  const handleUpload = async (file: File, mode: "item" | "outfit") => {
-    if (mode === "item") await addItem(file);
-    else await addOutfitPhoto(file);
-  };
 
   const handleGenerateCutouts = async () => {
     setGeneratingCutouts(true);
@@ -143,7 +138,7 @@ export default function WardrobePage() {
           <p className="text-sm" style={{ color: "var(--text-muted)" }}>{items.length} pieces · {outfitPhotos.length} outfit photos</p>
         </div>
         <button
-          onClick={() => setShowUpload(true)}
+          onClick={openUpload}
           className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white"
           style={{ background: "var(--primary)" }}
         >
@@ -283,10 +278,7 @@ export default function WardrobePage() {
         </div>
       )}
 
-      {/* Modals */}
-      {showUpload && (
-        <UploadModal onClose={() => setShowUpload(false)} onUpload={handleUpload} />
-      )}
+      {/* Modals (the upload panel is global — see UploadHost) */}
       {selectedItem && (
         <ItemDetail
           item={selectedItem}
