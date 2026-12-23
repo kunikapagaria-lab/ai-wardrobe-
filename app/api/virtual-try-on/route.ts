@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { Client } from "@gradio/client";
+import { requireUser } from "@/lib/require-auth";
 
 export const maxDuration = 60; // 60s timeout for AI generation
 
 export async function POST(req: Request) {
+  const { unauthorized } = await requireUser();
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await req.json();
     const { body_photo_url, garment_photo_url, category = "top" } = body;
