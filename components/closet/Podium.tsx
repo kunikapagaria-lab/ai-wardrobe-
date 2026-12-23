@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import { useState } from "react";
-import { Bookmark, Shirt, X, Loader2, Wand2, CalendarPlus } from "lucide-react";
+import { Bookmark, Shirt, X, Loader2, Wand2, CalendarPlus, Layers } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import { OutfitStage } from "./OutfitStage";
 import type { ClothingItem } from "@/types";
@@ -23,6 +23,7 @@ interface Props {
   onDismissNote: () => void;
   onRemove: (item: ClothingItem) => void;
   onClear: () => void;
+  onCanvas: () => void;
   onSave: () => void;
 }
 
@@ -31,7 +32,7 @@ const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismissNote, onRemove, onClear, onSave }: Props) {
+export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismissNote, onRemove, onClear, onCanvas, onSave }: Props) {
   const reduce = useReducedMotion();
   const [wearOpen, setWearOpen] = useState(false);
   const [wearDate, setWearDate] = useState(todayISO);
@@ -105,6 +106,9 @@ export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismi
         </Link>
         <button type="button" onClick={() => setWearOpen((o) => !o)} disabled={pieces.length === 0} aria-expanded={wearOpen} className="closet-action">
           <CalendarPlus className="w-4 h-4" /> Wear on…
+        </button>
+        <button type="button" onClick={onCanvas} disabled={pieces.length === 0} className="closet-action">
+          <Layers className="w-4 h-4" /> Open in Canvas
         </button>
         <button type="button" onClick={onClear} disabled={pieces.length === 0} className="closet-action">
           Clear

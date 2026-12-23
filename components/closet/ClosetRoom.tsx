@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { LayoutGrid, Rows3, Plus } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { toast } from "@/lib/toast";
@@ -15,6 +16,7 @@ import { SwatchBar } from "./SwatchBar";
 import { LooksWall } from "./LooksWall";
 import { PlannerWall } from "./PlannerWall";
 import { Runway } from "./Runway";
+import { useCanvasSeed } from "@/store/canvas-seed";
 import { useUploadQueue } from "@/store/upload-queue";
 import type { ClothingItem, PlannedOutfit } from "@/types";
 
@@ -32,6 +34,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
   const [saving, setSaving] = useState(false);
   const [styling, setStyling] = useState(false);
   const [note, setNote] = useState<StyleNote | null>(null);
+  const router = useRouter();
   const openUpload = useUploadQueue((s) => s.openPanel);
   const [colorFilter, setColorFilter] = useState<string | null>(initialColor);
 
@@ -102,6 +105,11 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
     }
   };
 
+  const handleCanvas = () => {
+    useCanvasSeed.getState().stage(pieces);
+    router.push("/canvas");
+  };
+
   const handleStyle = async () => {
     if (pieces.length === 0) return;
     setStyling(true);
@@ -167,6 +175,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
             onWear={handleWear}
             onDismissNote={() => setNote(null)}
             onRemove={toggle}
+            onCanvas={handleCanvas}
             onClear={() => { setSelected([]); setNote(null); }}
             onSave={handleSave}
           />

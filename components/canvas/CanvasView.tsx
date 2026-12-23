@@ -3,10 +3,11 @@ import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { toast } from "@/lib/toast";
+import { useCanvasSeed } from "@/store/canvas-seed";
 import { CanvasWorkspace, type CanvasItem } from "@/components/shop/CanvasWorkspace";
 
 export function CanvasView({ isLoggedIn }: { isLoggedIn: boolean }) {
-  const [canvasItems, setCanvasItems] = useState<CanvasItem[]>([]);
+  const [canvasItems, setCanvasItems] = useState<CanvasItem[]>(() => useCanvasSeed.getState().take());
   const { canvasLooks, fetchAll, removeCanvasLook } = useWardrobeStore();
 
   useEffect(() => {
@@ -18,7 +19,7 @@ export function CanvasView({ isLoggedIn }: { isLoggedIn: boolean }) {
       <div className="mb-6">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text)" }}>Canvas</h1>
         <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
-          Search real product photos and drag them onto the canvas to see how everything looks together
+          Search real product photos and drag them onto the canvas to see how everything looks together — or bring an outfit over from your closet
           {!isLoggedIn && " — no sign-in required to try it"}
         </p>
       </div>
