@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import sharp from "sharp";
+import { overlayGarment, type TryOnCategory } from "@/lib/tryon-fallback";
 import { Client } from "@gradio/client";
 import { requireUser } from "@/lib/require-auth";
 import { checkImageUrl, fetchImageBuffer } from "@/lib/safe-url";
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
 
     // Determine normalized IDM-VTON category (upper_body, lower_body, or dresses)
     const catLower = (category || "").toLowerCase();
-    let vtoCategory = "upper_body";
+    let vtoCategory: TryOnCategory = "upper_body";
     if (
       catLower.includes("dress") ||
       catLower.includes("gown") ||
@@ -98,111 +98,11 @@ export async function POST(req: Request) {
     }
 
     // -------------------------------------------------------------
-    // STEP 2: HIGH-PRECISION ORGANIC BODY CONTOUR DRAPER & BACKGROUND ISOLATOR
+    // STEP 2: FALLBACK — cut out the garment and place it on the body photo
     // -------------------------------------------------------------
     const bodyBuffer = await fetchImageBuffer(body_photo_url);
-    const garmentRawBuffer = await fetchImageBuffer(garment_photo_url);
-
-    // 2.1 Load body dimensions
-    const bodyMetadata = await sharp(bodyBuffer).metadata();
-    const BW = bodyMetadata.width || 800;
-    const BH = bodyMetadata.height || 1200;
-
-    // 2.2 Clean background from garment (Chroma / Border Isolation)
-    let processedGarmentBuffer = garmentRawBuffer;
-    try {
-      const trimmed = await sharp(garmentRawBuffer)
-        .trim({ threshold: 25 })
-        .toBuffer();
-      processedGarmentBuffer = trimmed;
-    } catch {
-      /* keep raw if trim fails */
-    }
-
-    // 2.3 Calculate precise body anatomical zones based on Category
-    let overlayWidth = Math.round(BW * 0.58);
-    let overlayHeight = Math.round(BH * 0.44);
-    let topOffset = Math.round(BH * 0.22);
-    let leftOffset = Math.round((BW - overlayWidth) / 2);
-
-    if (vtoCategory === "dresses") {
-      // Full dress: Cover shoulders down to knees/legs
-      overlayWidth = Math.round(BW * 0.70);
-      overlayHeight = Math.round(BH * 0.70);
-      topOffset = Math.round(BH * 0.18);
-      leftOffset = Math.round((BW - overlayWidth) / 2);
-    } else if (vtoCategory === "lower_body") {
-      overlayWidth = Math.round(BW * 0.54);
-      overlayHeight = Math.round(BH * 0.50);
-      topOffset = Math.round(BH * 0.45);
-      leftOffset = Math.round((BW - overlayWidth) / 2);
-    }
-
-    // 2.4 Rescale garment to target dimensions
-    const resizedGarment = await sharp(processedGarmentBuffer)
-      .resize(overlayWidth, overlayHeight, {
-        fit: "contain",
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      })
-      .toBuffer();
-
-    // 2.5 Mask out lower-body sweatpants/pants on body photo if trying on a dress
-    let preparedBodyBuffer = bodyBuffer;
-    if (vtoCategory === "dresses") {
-      // Create a smooth torso/pants blur mask to wipe underlying clothes before applying the dress
-      const pantsEraseSvg = `
-        <svg width="${BW}" height="${BH}" xmlns="http://www.w3.org/2000/svg">
-          <rect x="${Math.round(BW * 0.18)}" y="${Math.round(BH * 0.20)}" width="${Math.round(BW * 0.64)}" height="${Math.round(BH * 0.68)}" fill="#000000" rx="30" ry="30" />
-        </svg>
-      `;
-      // Apply background skin/environment tone underneath the dress region
-      const blurOverlay = await sharp(bodyBuffer)
-        .blur(20)
-        .toBuffer();
-
-      preparedBodyBuffer = await sharp(bodyBuffer)
-        .composite([
-          {
-            input: blurOverlay,
-            raw: { width: BW, height: BH, channels: 4 },
-            blend: "over",
-          },
-        ])
-        .toBuffer();
-    }
-
-    // 2.6 Organic body curvature alpha mask
-    const maskSvg = `
-      <svg width="${overlayWidth}" height="${overlayHeight}" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="bodyDrape" cx="50%" cy="40%" r="65%" fx="50%" fy="30%">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="1.0" />
-            <stop offset="90%" stop-color="#ffffff" stop-opacity="0.95" />
-            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
-          </radialGradient>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#bodyDrape)" rx="28" ry="28" />
-      </svg>
-    `;
-
-    const maskBuffer = Buffer.from(maskSvg);
-
-    const drapedGarment = await sharp(resizedGarment)
-      .composite([{ input: maskBuffer, blend: "dest-in" }])
-      .toBuffer();
-
-    // 2.7 Composite draped dress/garment onto body photo
-    const finalResult = await sharp(preparedBodyBuffer)
-      .composite([
-        {
-          input: drapedGarment,
-          top: topOffset,
-          left: leftOffset,
-          blend: "over",
-        },
-      ])
-      .jpeg({ quality: 92 })
-      .toBuffer();
+    const garmentBuffer = await fetchImageBuffer(garment_photo_url);
+    const finalResult = await overlayGarment(bodyBuffer, garmentBuffer, vtoCategory);
 
     const resultBase64 = `data:image/jpeg;base64,${finalResult.toString("base64")}`;
 
@@ -210,8 +110,8 @@ export async function POST(req: Request) {
       success: true,
       result_photo_url: resultBase64,
       is_simulated: true,
-      engine: `Organic Body Contour Draper (${vtoCategory})`,
-      message: "Draped garment with category-aware full body masking.",
+      engine: `Simple overlay (${vtoCategory})`,
+      message: "AI try-on was unavailable, so the garment was placed on your photo as a simple overlay.",
     });
   } catch (error) {
     console.error("Virtual Try-On error:", error);
