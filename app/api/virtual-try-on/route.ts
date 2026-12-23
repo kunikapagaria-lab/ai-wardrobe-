@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { Client } from "@gradio/client";
 import { requireUser } from "@/lib/require-auth";
+import { checkImageUrl, fetchImageBuffer } from "@/lib/safe-url";
 
 export const maxDuration = 60; // 60s timeout for AI generation
 
@@ -19,6 +20,13 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
+    // The body photo must be one of ours (or an inline upload); the garment may
+    // also be a public https image, but never an internal/private address.
+    const urlError =
+      (await checkImageUrl(body_photo_url, { allowExternal: false })) ??
+      (await checkImageUrl(garment_photo_url, { allowExternal: true }));
+    if (urlError) return NextResponse.json({ error: urlError }, { status: 400 });
 
     // Determine normalized IDM-VTON category (upper_body, lower_body, or dresses)
     const catLower = (category || "").toLowerCase();
@@ -43,18 +51,6 @@ export async function POST(req: Request) {
     ) {
       vtoCategory = "lower_body";
     }
-
-    // Helper to turn any URL/DataURL to Buffer
-    const fetchImageBuffer = async (urlStr: string): Promise<Buffer> => {
-      if (urlStr.startsWith("data:")) {
-        const base64Data = urlStr.split(",")[1];
-        return Buffer.from(base64Data, "base64");
-      }
-      const res = await fetch(urlStr);
-      if (!res.ok) throw new Error(`Failed to fetch image from ${urlStr}`);
-      const arrayBuffer = await res.arrayBuffer();
-      return Buffer.from(arrayBuffer);
-    };
 
     // -------------------------------------------------------------
     // STEP 1: TRY REAL AI VIRTUAL TRY-ON (IDM-VTON via Hugging Face)
