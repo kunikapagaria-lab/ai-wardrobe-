@@ -330,3 +330,109 @@ body {
   from { opacity: 0; transform: translateX(-28px); }
   to { opacity: 1; transform: translateX(0); }
 }
+
+/* ───────── 2.5D walk-in closet (preview at /closet) ─────────
+   Depth comes from CSS perspective, layering and shadows only — garments are
+   flat cutouts, and every animation is transform/opacity so it stays at 60fps. */
+.closet-room {
+  display: grid;
+  gap: 20px;
+  padding: 18px;
+  border-radius: 28px;
+  background:
+    linear-gradient(to bottom, #FBF5EA 0%, #F2E6D2 62%, #D9BF9B 62%, #C9A97F 100%);
+  box-shadow: inset 0 0 60px rgba(120, 80, 40, 0.12);
+}
+@media (min-width: 1024px) {
+  .closet-room { grid-template-columns: 1fr 320px 1fr; align-items: start; perspective: 1600px; }
+  .closet-wall-left { transform: rotateY(9deg); transform-origin: right center; }
+  .closet-wall-right { transform: rotateY(-9deg); transform-origin: left center; }
+}
+.closet-room-flat .closet-wall { transform: none !important; }
+
+.closet-wall {
+  min-width: 0;
+  padding: 14px 14px 10px;
+  border-radius: 20px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.7), rgba(242,225,200,0.55));
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px rgba(80, 50, 20, 0.14), inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.closet-sign {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary-dark);
+}
+.closet-sign-count { font-size: 11px; letter-spacing: 0; color: var(--text-muted); margin-left: 4px; }
+.closet-arrow {
+  width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border);
+  background: #fff; display: inline-flex; align-items: center; justify-content: center; color: var(--text-secondary);
+}
+.closet-arrow:hover { color: var(--primary-dark); border-color: var(--primary); }
+
+.closet-rail-line {
+  height: 5px; border-radius: 999px; margin: 4px 0 -2px; position: relative; z-index: 1;
+  background: linear-gradient(to bottom, #B88A5A, #7A5029);
+  box-shadow: 0 3px 6px rgba(60, 35, 10, 0.3);
+}
+.closet-rail { display: flex; gap: 12px; padding: 0 4px 6px; }
+.closet-rail-scroll { overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-inline: calc(50% - 66px); }
+.closet-rail-scroll::-webkit-scrollbar { display: none; }
+.closet-rail-flat { flex-wrap: wrap; justify-content: center; padding-top: 10px; }
+
+.closet-garment { flex: none; scroll-snap-align: center; text-align: center; transition: transform 0.25s ease, opacity 0.25s ease; opacity: 0.88; transform: scale(0.94); }
+.closet-garment-active, .closet-rail-flat .closet-garment { opacity: 1; transform: scale(1.08) translateY(-4px); }
+.closet-rail-flat .closet-garment { transform: none; }
+.closet-garment-btn { display: block; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; position: relative; }
+.closet-garment-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 12px; }
+.closet-swing { display: block; transform-origin: 50% 0; animation: closet-sway 5.5s ease-in-out infinite; animation-delay: var(--sway-delay, 0s); }
+.closet-moving .closet-swing { animation: closet-sway-fast 0.7s ease-in-out infinite; animation-delay: var(--sway-delay, 0s); }
+@keyframes closet-sway { 0%,100% { transform: rotate(-0.8deg); } 50% { transform: rotate(0.8deg); } }
+@keyframes closet-sway-fast { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+.closet-hanger { display: block; margin: 0 auto; color: #7A5029; }
+.closet-cutout, .closet-polaroid { position: relative; display: block; width: 100%; }
+.closet-cutout { display: block; }
+.closet-polaroid { background: #fff; padding: 6px 6px 22px; box-shadow: 0 6px 12px rgba(60, 35, 10, 0.25); transform: rotate(-1.5deg); }
+.closet-polaroid > img { position: absolute; inset: 6px 6px 22px 6px; width: calc(100% - 12px); height: calc(100% - 28px); border-radius: 2px; }
+.closet-clip { display: block; width: 14px; height: 26px; margin: 0 auto -10px; position: relative; z-index: 2; border-radius: 3px; background: linear-gradient(#C9A97F, #8F5A32); box-shadow: 0 2px 3px rgba(0,0,0,0.3); }
+.closet-caption { display: block; margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
+.closet-tag { display: inline-block; margin-top: 2px; font-size: 9px; padding: 1px 7px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); }
+.closet-onpodium { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--primary); color: #fff; white-space: nowrap; }
+.closet-garment-selected .closet-cutout, .closet-garment-selected .closet-polaroid { opacity: 0.55; }
+
+/* Older cutouts were saved on a white background; multiply makes that white take on the wall colour. */
+.closet-garment-cutout { mix-blend-mode: multiply; }
+
+.closet-ghost { display: block; text-decoration: none; opacity: 0.7; transform: none; }
+.closet-ghost-box { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed var(--primary); border-radius: 14px; color: var(--primary-dark); background: rgba(255,255,255,0.4); }
+
+.closet-podium-wrap { min-width: 0; }
+.closet-stage-box { position: relative; height: 430px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.closet-spotlight { position: absolute; top: -10px; left: 50%; width: 300px; height: 380px; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 244, 214, 0.95) 0%, rgba(255, 244, 214, 0.45) 40%, rgba(255, 244, 214, 0) 72%);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+/* No z-index here on purpose: a stacking context would isolate the multiply blend below from the room background. */
+.closet-display { position: relative; order: 1; width: 210px; margin-bottom: -18px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 280px; justify-content: flex-end; }
+.closet-piece { position: relative; width: 200px; height: 150px; mix-blend-mode: multiply; }
+.closet-piece-x { position: absolute; top: 0; right: 0; width: 26px; height: 26px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; }
+.closet-piece-x:hover { background: var(--danger); color: #fff; }
+.closet-empty { align-self: center; text-align: center; font-size: 13px; color: var(--text-secondary); padding: 0 16px; margin-bottom: 70px; }
+.closet-podium-disc { position: relative; order: 2; width: 250px; height: 54px; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, #F6E8CF, #C9A97F 70%, #A07848); box-shadow: 0 -2px 0 #fff3 inset, 0 10px 0 #8F5A32, 0 18px 18px rgba(60, 35, 10, 0.35); }
+.closet-podium-shadow { order: 3; width: 290px; height: 18px; border-radius: 50%; margin-top: 14px; background: radial-gradient(ellipse, rgba(60, 35, 10, 0.3), transparent 70%); }
+
+.closet-action { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; text-decoration: none; }
+.closet-action:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-dark); }
+.closet-action:disabled { opacity: 0.45; cursor: not-allowed; }
+.closet-action:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.closet-action-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.closet-action-primary:hover:not(:disabled) { background: var(--primary-dark); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .closet-swing, .closet-moving .closet-swing { animation: none; }
+  .closet-garment { transition: none; }
+  .closet-wall-left, .closet-wall-right { transform: none !important; }
+}

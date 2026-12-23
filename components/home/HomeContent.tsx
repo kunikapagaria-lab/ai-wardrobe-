@@ -166,6 +166,15 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
           >
             Try the Canvas
           </Link>
+          {isLoggedIn && (
+            <Link
+              href="/closet"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold border transition-all hover:bg-white/5"
+              style={{ borderColor: "var(--w-border)", color: "var(--w-text)" }}
+            >
+              Try the new closet
+            </Link>
+          )}
         </div>
       </section>
 

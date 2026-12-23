@@ -5,7 +5,9 @@ export async function removeBackground(imageUrl: string): Promise<string> {
   const params = new URLSearchParams({
     image_url: imageUrl,
     size: "auto",
-    bg_color: "ffffff",
+    // No bg_color: return a transparent PNG so cutouts sit cleanly on any surface
+    // (the closet walls, canvas, white cards) instead of carrying a white box.
+    format: "png",
   });
 
   const res = await fetch("https://api.remove.bg/v1.0/removebg", {

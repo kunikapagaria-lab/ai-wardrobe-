@@ -114,7 +114,7 @@ async function cropAndRemoveBg(
   const params = new URLSearchParams({
     image_file_b64: croppedBase64,
     size: "auto",
-    bg_color: "ffffff",
+    format: "png",
   });
 
   const res = await fetch("https://api.remove.bg/v1.0/removebg", {
