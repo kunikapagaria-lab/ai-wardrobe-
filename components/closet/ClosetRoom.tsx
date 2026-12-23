@@ -13,9 +13,10 @@ import { Podium, type StyleNote } from "./Podium";
 import { Shelf, type ShelfSection } from "./Shelf";
 import { SwatchBar } from "./SwatchBar";
 import { LooksWall } from "./LooksWall";
+import { PlannerWall } from "./PlannerWall";
 import { Runway } from "./Runway";
 import { useUploadQueue } from "@/store/upload-queue";
-import type { ClothingItem } from "@/types";
+import type { ClothingItem, PlannedOutfit } from "@/types";
 
 const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
   { key: "shoes", label: "Shoes", categories: ["shoes"] },
@@ -25,7 +26,7 @@ const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
 ];
 
 export function ClosetRoom({ initialColor = null }: { initialColor?: string | null }) {
-  const { items, loading, fetchAll, saveOutfit, planOutfit, plannedOutfits, savedOutfits } = useWardrobeStore();
+  const { items, loading, fetchAll, saveOutfit, planOutfit, removePlannedOutfit, plannedOutfits, savedOutfits } = useWardrobeStore();
   const [selected, setSelected] = useState<ClothingItem[]>([]);
   const [flat, setFlat] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -89,6 +90,15 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't plan the outfit");
       throw err;
+    }
+  };
+
+  const handleRemovePlan = async (plan: PlannedOutfit) => {
+    try {
+      await removePlannedOutfit(plan.id);
+      toast.success("Plan cleared");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't clear that plan");
     }
   };
 
@@ -163,6 +173,14 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
           <Rail title="Bottoms" items={bottoms} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a bottom" side="right" flat={flat} isDimmed={isDimmed} />
           <Runway items={items} onBring={(pcs) => { setNote(null); setSelected(pcs); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
           <Shelf sections={shelfSections} selectedIds={selectedIds} onToggle={toggle} isDimmed={isDimmed} />
+          <PlannerWall
+            planned={plannedOutfits}
+            items={items}
+            podiumCount={pieces.length}
+            onPlace={(pcs) => { setNote(null); setSelected(pcs); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            onPlanDay={(date) => { handleWear(date).catch(() => {}); }}
+            onRemove={handleRemovePlan}
+          />
           <LooksWall outfits={savedOutfits} items={items} onPlace={(pcs) => { setNote(null); setSelected(pcs); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
         </div>
       )}
