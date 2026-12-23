@@ -293,3 +293,48 @@ Rules:
   if (!match) return [];
   return parseModelJson<ShoppingCombo[]>(match[0]);
 }
+
+interface OutfitCompletion {
+  item_ids: string[];
+  headline: string;
+  reasoning: string;
+}
+
+/** Given pieces the user already chose, suggest the other pieces that complete a cohesive outfit. */
+export async function completeOutfit(wardrobe: WardrobeItem[], anchorIds: string[]): Promise<OutfitCompletion> {
+  const summary = wardrobe.map((i) => ({
+    id: i.id,
+    name: i.name || i.tags.category,
+    category: i.tags.category,
+    colors: i.tags.colors,
+    style: i.tags.style,
+    anchor: anchorIds.includes(i.id),
+  }));
+
+  const prompt = `You are a personal stylist. The client already chose the pieces marked "anchor": true. Pick the OTHER pieces from their wardrobe that complete one cohesive outfit around them.
+
+Wardrobe:
+${JSON.stringify(summary, null, 2)}
+
+Rules:
+- Use only ids from the wardrobe, never an anchor id, and never repeat an id
+- At most one piece per category (one top, one bottom, one pair of shoes, one bag, one outerwear)
+- If an anchor is a dress/jumpsuit/co-ord, do NOT add a separate top or bottom
+- Add shoes if they have any; add a bag or jewellery only if it clearly improves the look
+- Add between 1 and 4 pieces. If nothing sensible is left to add, return an empty item_ids array
+- reasoning: 1-2 friendly sentences referring to pieces by name/colour, never by id
+- Return ONLY JSON: {"item_ids": ["id1"], "headline": "short catchy name", "reasoning": "why it works"}`;
+
+  const response = await chat({
+    model: TEXT_MODEL,
+    messages: [{ role: "user", content: prompt }],
+    temperature: 0.6,
+    max_tokens: 600,
+  });
+
+  const text = response.choices[0]?.message?.content ?? "";
+  const match = text.match(/\{[\s\S]*\}/);
+  if (!match) throw new Error("The AI gave an unreadable answer — please try again.");
+  const out = parseModelJson<OutfitCompletion>(match[0]);
+  return { item_ids: Array.isArray(out.item_ids) ? out.item_ids : [], headline: out.headline ?? "", reasoning: out.reasoning ?? "" };
+}

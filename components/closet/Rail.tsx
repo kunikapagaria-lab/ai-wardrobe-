@@ -10,7 +10,7 @@ interface Props {
   selectedIds: Set<string>;
   onToggle: (item: ClothingItem) => void;
   emptyLabel: string;
-  side: "left" | "right";
+  side: "left" | "right" | "back";
   flat: boolean;
 }
 

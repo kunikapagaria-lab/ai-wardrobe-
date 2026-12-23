@@ -339,10 +339,13 @@ body {
   gap: 20px;
   padding: 18px;
   border-radius: 28px;
+  /* Wall for most of the room, a strip of floor along the bottom where the shelves stand. */
   background:
-    linear-gradient(to bottom, #FBF5EA 0%, #F2E6D2 62%, #D9BF9B 62%, #C9A97F 100%);
+    linear-gradient(to top, #C9A97F 0, #D9BF9B 170px, rgba(217, 191, 155, 0) 171px),
+    linear-gradient(to bottom, #FBF5EA 0%, #F2E6D2 100%);
   box-shadow: inset 0 0 60px rgba(120, 80, 40, 0.12);
 }
+.closet-wall-back, .closet-shelf { grid-column: 1 / -1; }
 @media (min-width: 1024px) {
   .closet-room { grid-template-columns: 1fr 320px 1fr; align-items: start; perspective: 1600px; }
   .closet-wall-left { transform: rotateY(9deg); transform-origin: right center; }
@@ -410,7 +413,7 @@ body {
 .closet-ghost-box { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed var(--primary); border-radius: 14px; color: var(--primary-dark); background: rgba(255,255,255,0.4); }
 
 .closet-podium-wrap { min-width: 0; }
-.closet-stage-box { position: relative; height: 430px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.closet-stage-box { position: relative; min-height: 430px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .closet-spotlight { position: absolute; top: -10px; left: 50%; width: 300px; height: 380px; transform: translateX(-50%); pointer-events: none;
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 244, 214, 0.95) 0%, rgba(255, 244, 214, 0.45) 40%, rgba(255, 244, 214, 0) 72%);
   clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
@@ -436,3 +439,26 @@ body {
   .closet-garment { transition: none; }
   .closet-wall-left, .closet-wall-right { transform: none !important; }
 }
+
+/* Floor spot under the podium so it stands on the floor even though the room is mostly wall. */
+.closet-stage-box::before { content: ""; position: absolute; left: 50%; bottom: -6px; width: 380px; height: 120px; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(ellipse at center, #D9BF9B 0%, #C9A97F 52%, rgba(201, 169, 127, 0) 72%); }
+.closet-action-accent { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-light); }
+.closet-note { position: relative; max-width: 300px; margin: 12px auto 0; padding: 10px 28px 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(60,35,10,0.12); }
+.closet-note-x { position: absolute; top: 6px; right: 6px; color: var(--text-muted); }
+
+/* Shelves: items sit on a lit wooden board instead of hanging. */
+.closet-shelf { padding: 14px; border-radius: 20px; background: linear-gradient(to bottom, rgba(255,255,255,0.75), rgba(242,225,200,0.5)); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(80,50,20,0.14); }
+.closet-shelf-unit { min-width: 0; }
+.closet-shelf-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; }
+.closet-shelf-row { display: flex; gap: 10px; overflow-x: auto; padding: 10px 6px 0; scrollbar-width: none;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 244, 214, 0.9), rgba(255, 244, 214, 0) 70%); border-radius: 12px 12px 0 0; }
+.closet-shelf-row::-webkit-scrollbar { display: none; }
+.closet-shelf-board { height: 9px; border-radius: 0 0 6px 6px; background: linear-gradient(#B88A5A, #7A5029); box-shadow: 0 5px 8px rgba(60,35,10,0.28); }
+.closet-shelf-empty { display: block; text-align: center; padding: 18px; border: 2px dashed var(--primary); border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--primary-dark); text-decoration: none; }
+.closet-tile { flex: none; width: 88px; position: relative; text-align: center; background: none; border: 0; padding: 0 0 6px; cursor: pointer; mix-blend-mode: multiply; }
+.closet-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 10px; }
+.closet-tile-img { position: relative; display: block; width: 88px; height: 88px; }
+.closet-tile-caption { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
+.closet-tile-selected .closet-tile-img { opacity: 0.5; }
+.closet-onpodium-tile { top: 2px; font-size: 9px; padding: 1px 6px; }

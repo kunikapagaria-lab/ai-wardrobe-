@@ -4,34 +4,51 @@ import Link from "next/link";
 import { LayoutGrid, Rows3 } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { toast } from "@/lib/toast";
+import { applySelection, podiumRank, zoneOf } from "@/lib/closet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Rail } from "./Rail";
-import { Podium } from "./Podium";
+import { Podium, type StyleNote } from "./Podium";
+import { Shelf, type ShelfSection } from "./Shelf";
 import type { ClothingItem } from "@/types";
 
-const ORDER: Record<string, number> = { top: 0, bottom: 2 };
+const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
+  { key: "shoes", label: "Shoes", categories: ["shoes"] },
+  { key: "bags", label: "Bags", categories: ["bag"] },
+  { key: "jewelry", label: "Jewellery", categories: ["necklace", "ring", "bracelet", "bangle"] },
+  { key: "accessories", label: "Accessories", categories: ["accessory", "other"] },
+];
 
 export function ClosetRoom() {
   const { items, loading, fetchAll, saveOutfit } = useWardrobeStore();
   const [selected, setSelected] = useState<ClothingItem[]>([]);
   const [flat, setFlat] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [styling, setStyling] = useState(false);
+  const [note, setNote] = useState<StyleNote | null>(null);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const tops = useMemo(() => items.filter((i) => i.tags.category === "top"), [items]);
-  const bottoms = useMemo(() => items.filter((i) => i.tags.category === "bottom"), [items]);
-  const otherCount = items.length - tops.length - bottoms.length;
+  const tops = useMemo(() => items.filter((i) => zoneOf(i) === "tops"), [items]);
+  const bottoms = useMemo(() => items.filter((i) => zoneOf(i) === "bottoms"), [items]);
+  const back = useMemo(() => items.filter((i) => zoneOf(i) === "back"), [items]);
+  const shelfSections: ShelfSection[] = useMemo(
+    () =>
+      SHELF_GROUPS.map((g) => ({
+        key: g.key,
+        label: g.label,
+        items: items.filter((i) => zoneOf(i) === "shelf" && g.categories.includes(i.tags.category)),
+      })),
+    [items]
+  );
   const selectedIds = useMemo(() => new Set(selected.map((s) => s.id)), [selected]);
 
-  // Tops above bottoms on the display, whatever order they were tapped in.
-  const pieces = useMemo(
-    () => [...selected].sort((a, b) => (ORDER[a.tags.category] ?? 1) - (ORDER[b.tags.category] ?? 1)),
-    [selected]
-  );
+  // Outerwear/top/bottom/shoes… in head-to-toe order, whatever order they were tapped in.
+  const pieces = useMemo(() => [...selected].sort((a, b) => podiumRank(a) - podiumRank(b)), [selected]);
 
-  const toggle = (item: ClothingItem) =>
-    setSelected((prev) => (prev.some((p) => p.id === item.id) ? prev.filter((p) => p.id !== item.id) : [...prev, item]));
+  const toggle = (item: ClothingItem) => {
+    setNote(null);
+    setSelected((prev) => applySelection(prev, item));
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -42,6 +59,31 @@ export function ClosetRoom() {
       toast.error(err instanceof Error ? err.message : "Couldn't save the outfit");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleStyle = async () => {
+    if (pieces.length === 0) return;
+    setStyling(true);
+    try {
+      const res = await fetch("/api/complete-outfit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wardrobe: items, anchor_ids: pieces.map((p) => p.id) }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) throw new Error(data?.error ?? "Couldn't style this outfit — please try again.");
+
+      const byId = new Map(items.map((i) => [i.id, i]));
+      setSelected((prev) => (data.item_ids as string[]).reduce((acc, id) => {
+        const item = byId.get(id);
+        return item && !acc.some((a) => a.id === id) ? applySelection(acc, item) : acc;
+      }, prev));
+      setNote({ headline: data.headline, reasoning: data.reasoning, fallback: !!data.fallback });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't style this outfit — please try again.");
+    } finally {
+      setStyling(false);
     }
   };
 
@@ -56,12 +98,7 @@ export function ClosetRoom() {
           <p className="text-sm" style={{ color: "var(--text-muted)" }}>Walk the rails, tap pieces onto the podium to build an outfit.</p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setFlat((f) => !f)}
-            aria-pressed={flat}
-            className="closet-action"
-          >
+          <button type="button" onClick={() => setFlat((f) => !f)} aria-pressed={flat} className="closet-action">
             {flat ? <Rows3 className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
             {flat ? "Hanging view" : "Flat view"}
           </button>
@@ -76,25 +113,23 @@ export function ClosetRoom() {
           <Skeleton className="h-72 w-full rounded-3xl" />
         </div>
       ) : (
-        <>
-          <div className={`closet-room ${flat ? "closet-room-flat" : ""}`}>
-            <Rail title="Tops" items={tops} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a top" side="left" flat={flat} />
-            <Podium
-              pieces={pieces}
-              saving={saving}
-              onRemove={toggle}
-              onClear={() => setSelected([])}
-              onSave={handleSave}
-            />
-            <Rail title="Bottoms" items={bottoms} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a bottom" side="right" flat={flat} />
-          </div>
-          {otherCount > 0 && (
-            <p className="text-xs mt-4 text-center" style={{ color: "var(--text-muted)" }}>
-              {otherCount} other piece{otherCount !== 1 ? "s" : ""} (dresses, outerwear, shoes, accessories) will get their own racks and shelves soon — see them in the{" "}
-              <Link href="/wardrobe" className="underline">classic wardrobe</Link>.
-            </p>
-          )}
-        </>
+        <div className={`closet-room ${flat ? "closet-room-flat" : ""}`}>
+          <Rail title="Dresses & Outerwear" items={back} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a dress or coat" side="back" flat={flat} />
+          <Rail title="Tops" items={tops} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a top" side="left" flat={flat} />
+          <Podium
+            pieces={pieces}
+            saving={saving}
+            styling={styling}
+            note={note}
+            onStyle={handleStyle}
+            onDismissNote={() => setNote(null)}
+            onRemove={toggle}
+            onClear={() => { setSelected([]); setNote(null); }}
+            onSave={handleSave}
+          />
+          <Rail title="Bottoms" items={bottoms} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a bottom" side="right" flat={flat} />
+          <Shelf sections={shelfSections} selectedIds={selectedIds} onToggle={toggle} />
+        </div>
       )}
     </div>
   );

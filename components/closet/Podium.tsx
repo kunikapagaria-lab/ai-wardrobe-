@@ -2,19 +2,37 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Bookmark, Shirt, X, Loader2 } from "lucide-react";
+import { Bookmark, Shirt, X, Loader2, Wand2 } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/utils";
+import { slotOf } from "@/lib/closet";
 import type { ClothingItem } from "@/types";
+
+export interface StyleNote {
+  headline: string;
+  reasoning: string;
+  fallback: boolean;
+}
 
 interface Props {
   pieces: ClothingItem[];
   saving: boolean;
+  styling: boolean;
+  note: StyleNote | null;
+  onStyle: () => void;
+  onDismissNote: () => void;
   onRemove: (item: ClothingItem) => void;
   onClear: () => void;
   onSave: () => void;
 }
 
-export function Podium({ pieces, saving, onRemove, onClear, onSave }: Props) {
+// Shrink pieces as the outfit grows so a full look (outerwear, top, bottom, shoes…) still fits the stage.
+function pieceHeight(item: ClothingItem, count: number): number {
+  const small = ["shoes", "bag", "jewelry", "accessory"].includes(slotOf(item));
+  const base = count <= 2 ? 150 : count === 3 ? 125 : 100;
+  return small ? Math.min(base * 0.55, 76) : base;
+}
+
+export function Podium({ pieces, saving, styling, note, onStyle, onDismissNote, onRemove, onClear, onSave }: Props) {
   const reduce = useReducedMotion();
 
   return (
@@ -39,6 +57,7 @@ export function Podium({ pieces, saving, onRemove, onClear, onSave }: Props) {
                   exit={reduce ? { opacity: 0 } : { opacity: 0, y: -20, scale: 0.85 }}
                   transition={{ type: "spring", stiffness: 260, damping: 24 }}
                   className="closet-piece"
+                  style={{ height: pieceHeight(item, pieces.length) }}
                 >
                   <Image src={item.thumbnail_url ?? item.photo_url} alt={label} fill sizes="200px" className="object-contain" />
                   <button type="button" onClick={() => onRemove(item)} aria-label={`Remove ${label} from the podium`} className="closet-piece-x">
@@ -58,6 +77,15 @@ export function Podium({ pieces, saving, onRemove, onClear, onSave }: Props) {
       <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
         <button
           type="button"
+          onClick={onStyle}
+          disabled={pieces.length === 0 || styling}
+          className="closet-action closet-action-accent"
+        >
+          {styling ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
+          {styling ? "Styling…" : "Style around these"}
+        </button>
+        <button
+          type="button"
           onClick={onSave}
           disabled={pieces.length < 2 || saving}
           className="closet-action closet-action-primary"
@@ -72,7 +100,15 @@ export function Podium({ pieces, saving, onRemove, onClear, onSave }: Props) {
           Clear
         </button>
       </div>
-      {pieces.length === 1 && (
+      {note && (
+        <div className="closet-note" role="status">
+          <button type="button" onClick={onDismissNote} aria-label="Dismiss styling note" className="closet-note-x"><X className="w-3.5 h-3.5" /></button>
+          {note.headline && <p className="text-xs font-bold" style={{ color: "var(--primary-dark)" }}>{note.headline}</p>}
+          <p className="text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>{note.reasoning}</p>
+          {note.fallback && <p className="text-[10px] mt-1" style={{ color: "var(--text-muted)" }}>Tap “Style around these” again to retry the AI stylist.</p>}
+        </div>
+      )}
+      {pieces.length === 1 && !note && (
         <p className="text-center text-xs mt-2" style={{ color: "var(--text-muted)" }}>Add one more piece to save an outfit.</p>
       )}
     </section>
