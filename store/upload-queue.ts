@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPhoto, uploadBase64, deletePhoto } from "@/lib/supabase/storage";
 import { useWardrobeStore, callApi, defaultItemName } from "@/store/wardrobe";
-import type { ClothingItem, ClothingTags, ClothingCategory } from "@/types";
+import type { ClothingItem, ClothingTags } from "@/types";
 
 // A global queue so uploads keep running while the user moves around the app.
 // Free-tier AI APIs rate-limit hard, so work is paced: two photos at a time,
@@ -38,12 +38,18 @@ export const isActive = (s: JobStatus) => ACTIVE.includes(s);
 interface QueueState {
   jobs: UploadJob[];
   panelOpen: boolean;
+  /** Job ids shown in the review dialog (null = closed) and where it opened. */
+  reviewIds: string[] | null;
+  reviewStart: number;
   cutoutsOff: boolean;
   enqueue: (files: File[], mode: JobMode) => { added: number; skipped: string[] };
   retry: (id: string) => void;
   remove: (id: string) => void;
   clearFinished: () => void;
-  confirmReview: (id: string, updates: { name: string; category: ClothingCategory }) => Promise<void>;
+  saveReview: (id: string, updates: { name: string; tags: ClothingTags }) => Promise<void>;
+  openReview: (startId?: string) => void;
+  closeReview: () => void;
+  dropFromReview: (id: string) => void;
   openPanel: () => void;
   closePanel: () => void;
 }
@@ -152,6 +158,8 @@ export const useUploadQueue = create<QueueState>((set, get) => {
   return {
     jobs: [],
     panelOpen: false,
+    reviewIds: null,
+    reviewStart: 0,
     cutoutsOff: false,
 
     enqueue: (files, mode) => {
@@ -196,12 +204,22 @@ export const useUploadQueue = create<QueueState>((set, get) => {
       set((s) => ({ jobs: s.jobs.filter((j) => j.status !== "done") }));
     },
 
-    confirmReview: async (id, { name, category }) => {
+    saveReview: async (id, { name, tags }) => {
       const job = get().jobs.find((j) => j.id === id);
-      if (!job?.item || !job.tags) return;
-      await useWardrobeStore.getState().updateItem(job.item.id, { name: name.trim() || undefined, tags: { ...job.tags, category } });
-      patch(id, { status: "done" });
+      if (!job?.item) return;
+      await useWardrobeStore.getState().updateItem(job.item.id, { name: name.trim() || undefined, tags });
+      patch(id, { status: "done", tags });
     },
+
+    // Pieces the AI was unsure about come first, then everything else added this session.
+    openReview: (startId) => {
+      const withItem = get().jobs.filter((j) => j.mode === "item" && j.item && (j.status === "review" || j.status === "done"));
+      const ids = [...withItem.filter((j) => j.status === "review"), ...withItem.filter((j) => j.status === "done")].map((j) => j.id);
+      if (ids.length === 0) return;
+      set({ reviewIds: ids, reviewStart: Math.max(0, startId ? ids.indexOf(startId) : 0), panelOpen: false });
+    },
+    closeReview: () => set({ reviewIds: null }),
+    dropFromReview: (id) => set((s) => ({ reviewIds: s.reviewIds ? s.reviewIds.filter((x) => x !== id) : null })),
 
     openPanel: () => set({ panelOpen: true }),
     closePanel: () => set({ panelOpen: false }),

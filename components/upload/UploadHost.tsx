@@ -3,10 +3,11 @@ import { useEffect } from "react";
 import { Loader2, AlertTriangle } from "lucide-react";
 import { useUploadQueue, isActive } from "@/store/upload-queue";
 import { BulkUploadModal } from "./BulkUploadModal";
+import { ReviewDialog } from "./ReviewDialog";
 
 /** Mounted once for logged-in users: the upload panel plus a pill that shows background progress. */
 export function UploadHost() {
-  const { jobs, panelOpen, openPanel } = useUploadQueue();
+  const { jobs, panelOpen, openPanel, openReview, reviewIds } = useUploadQueue();
   const working = jobs.filter((j) => isActive(j.status) || j.status === "queued").length;
   const review = jobs.filter((j) => j.status === "review").length;
   const failed = jobs.filter((j) => j.status === "failed").length;
@@ -20,15 +21,16 @@ export function UploadHost() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [working]);
 
-  const showPill = !panelOpen && (working > 0 || review > 0 || failed > 0);
+  const showPill = !panelOpen && reviewIds === null && (working > 0 || review > 0 || failed > 0);
 
   return (
     <>
       <BulkUploadModal />
+      <ReviewDialog />
       {showPill && (
         <button
           type="button"
-          onClick={openPanel}
+          onClick={() => (working === 0 && review > 0 ? openReview() : openPanel())}
           className="fixed left-4 bottom-20 md:bottom-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg border bg-white"
           style={{ borderColor: "var(--primary)", color: "var(--primary-dark)" }}
         >

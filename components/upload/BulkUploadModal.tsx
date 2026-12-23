@@ -3,9 +3,7 @@ import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Upload, Shirt, ImagePlus, Camera, Loader2, Check, AlertTriangle, RotateCw, Trash2, Lightbulb } from "lucide-react";
 import { useUploadQueue, isActive, type JobMode, type JobStatus, type UploadJob } from "@/store/upload-queue";
-import { CATEGORY_LABELS } from "@/lib/utils";
 import { toast } from "@/lib/toast";
-import type { ClothingCategory } from "@/types";
 
 const STATUS_LABEL: Record<JobStatus, string> = {
   queued: "Waiting",
@@ -18,41 +16,8 @@ const STATUS_LABEL: Record<JobStatus, string> = {
   failed: "Couldn't add",
 };
 
-function ReviewForm({ job }: { job: UploadJob }) {
-  const confirmReview = useUploadQueue((s) => s.confirmReview);
-  const [name, setName] = useState(job.item?.name ?? "");
-  const [category, setCategory] = useState<ClothingCategory>(job.tags?.category ?? "top");
-  const [saving, setSaving] = useState(false);
-
-  const save = async () => {
-    setSaving(true);
-    try { await confirmReview(job.id, { name, category }); }
-    catch (err) { toast.error(err instanceof Error ? err.message : "Couldn't save changes"); setSaving(false); }
-  };
-
-  return (
-    <div className="mt-2 grid grid-cols-[1fr_auto] gap-2 items-end">
-      <div className="grid grid-cols-2 gap-2">
-        <label className="text-[10px] font-medium" style={{ color: "var(--text-muted)" }}>
-          Name
-          <input value={name} onChange={(e) => setName(e.target.value)} className="mt-0.5 w-full px-2 py-1.5 text-xs rounded-lg border outline-none focus:border-[var(--primary)]" style={{ borderColor: "var(--border)", color: "var(--text)" }} />
-        </label>
-        <label className="text-[10px] font-medium" style={{ color: "var(--text-muted)" }}>
-          Category
-          <select value={category} onChange={(e) => setCategory(e.target.value as ClothingCategory)} className="mt-0.5 w-full px-2 py-1.5 text-xs rounded-lg border outline-none bg-white focus:border-[var(--primary)]" style={{ borderColor: "var(--border)", color: "var(--text)" }}>
-            {Object.entries(CATEGORY_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
-        </label>
-      </div>
-      <button type="button" onClick={save} disabled={saving} className="closet-action closet-action-primary" style={{ padding: "6px 12px", fontSize: 12 }}>
-        {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} Looks right
-      </button>
-    </div>
-  );
-}
-
 function JobRow({ job }: { job: UploadJob }) {
-  const { retry, remove } = useUploadQueue();
+  const { retry, remove, openReview } = useUploadQueue();
   const active = isActive(job.status);
   const label = job.mode === "outfit" && active ? "Finding the pieces" : STATUS_LABEL[job.status];
 
@@ -75,6 +40,11 @@ function JobRow({ job }: { job: UploadJob }) {
             {job.status === "done" && job.mode === "item" && !job.thumbnailUrl && " · no cutout yet"}
           </p>
         </div>
+        {(job.status === "review" || (job.status === "done" && job.mode === "item" && job.item)) && (
+          <button type="button" onClick={() => openReview(job.id)} aria-label={`Review details for ${job.item?.name ?? job.file.name}`} className="closet-action" style={{ padding: "5px 9px", fontSize: 11 }}>
+            {job.status === "review" ? "Check" : "Edit"}
+          </button>
+        )}
         {job.status === "failed" && (
           <button type="button" onClick={() => retry(job.id)} aria-label={`Retry ${job.file.name}`} className="closet-action" style={{ padding: "5px 9px", fontSize: 11 }}>
             <RotateCw className="w-3 h-3" /> Retry
@@ -87,17 +57,14 @@ function JobRow({ job }: { job: UploadJob }) {
         )}
       </div>
       {job.status === "review" && (
-        <>
-          <p className="text-[11px] mt-2" style={{ color: "var(--primary-dark)" }}>The AI wasn&apos;t sure about this one. It&apos;s already saved — just confirm or fix the details.</p>
-          <ReviewForm job={job} />
-        </>
+        <p className="text-[11px] mt-2" style={{ color: "var(--primary-dark)" }}>The AI wasn&apos;t sure about this one. It&apos;s already saved — tap Check to confirm or fix the details.</p>
       )}
     </li>
   );
 }
 
 export function BulkUploadModal() {
-  const { jobs, panelOpen, closePanel, enqueue, clearFinished, cutoutsOff } = useUploadQueue();
+  const { jobs, panelOpen, closePanel, enqueue, clearFinished, cutoutsOff, openReview } = useUploadQueue();
   const [mode, setMode] = useState<JobMode>("item");
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -185,6 +152,7 @@ export function BulkUploadModal() {
                   <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }} aria-live="polite">
                     {counts.working > 0 ? `Processing — ${counts.done + counts.review} of ${jobs.length} done` : `${counts.done + counts.review} added${counts.failed ? `, ${counts.failed} failed` : ""}`}
                   </p>
+                  {counts.done + counts.review > 0 && counts.working === 0 && <button type="button" onClick={() => openReview()} className="text-xs font-semibold underline mr-3 ml-auto" style={{ color: "var(--primary-dark)" }}>Review {counts.done + counts.review} new piece{counts.done + counts.review === 1 ? "" : "s"}</button>}
                   {counts.done > 0 && <button type="button" onClick={clearFinished} className="text-xs font-semibold underline" style={{ color: "var(--primary-dark)" }}>Clear finished</button>}
                 </div>
                 <ul className="space-y-2">{ordered.map((j) => <JobRow key={j.id} job={j} />)}</ul>
