@@ -163,7 +163,7 @@ export default function CalendarPage() {
                     <button
                       onClick={() => handleRemoveItem(item.id)}
                       aria-label={`Remove ${item.name ?? item.tags.category} from this day`}
-                      className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center opacity-70 md:opacity-0 md:group-hover:opacity-100 transition-all"
+                      className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center opacity-70 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-all"
                     >
                       <X className="w-3 h-3" />
                     </button>

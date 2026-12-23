@@ -304,7 +304,7 @@ function CanvasPiece({
         onPointerDown={(e) => e.stopPropagation()}
         onClick={() => onRemove(item.id)}
         aria-label="Remove item"
-        className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white shadow-sm border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500 hover:text-white"
+        className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white shadow-sm border flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-red-500 hover:text-white"
         style={{ borderColor: "var(--border)" }}
       >
         <X className="w-3.5 h-3.5" />
@@ -365,6 +365,12 @@ function DraggableThumbnail({
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- external retailer CDN, arbitrary hosts */}
         <img src={product.image} alt={product.title ?? "item"} draggable={false} className="w-full h-full object-cover pointer-events-none" />
+        {(product.title || product.price) && (
+          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1.5 pt-5 pb-1 text-left text-[10px] leading-tight text-white pointer-events-none">
+            {product.price && <span className="block font-semibold">{product.price}</span>}
+            {product.title && <span className="block truncate">{product.title}</span>}
+          </span>
+        )}
       </button>
       {preview &&
         typeof document !== "undefined" &&

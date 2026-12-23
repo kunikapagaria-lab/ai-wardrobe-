@@ -2,6 +2,8 @@ export interface ProductMatch {
   image: string;
   shopUrl: string;
   title?: string;
+  price?: string;
+  source?: string;
 }
 
 export function fallbackShopUrl(itemName: string) {
@@ -13,6 +15,8 @@ interface SerpApiShoppingResult {
   thumbnail?: string;
   link?: string;
   product_link?: string;
+  price?: string;
+  source?: string;
 }
 
 // India-region shopping searches can take 10-60s+ on a cache miss (SerpApi does
@@ -43,7 +47,7 @@ async function rawSearch(query: string, timeoutMs: number): Promise<SerpApiShopp
 function toMatch(result: SerpApiShoppingResult): ProductMatch | null {
   const shopUrl = result.product_link ?? result.link;
   if (!result.thumbnail || !shopUrl) return null;
-  return { image: result.thumbnail, shopUrl, title: result.title };
+  return { image: result.thumbnail, shopUrl, title: result.title, price: result.price, source: result.source };
 }
 
 // Best-effort, non-blocking single lookup (used for background image prefetch
@@ -68,9 +72,17 @@ export async function findProduct(query: string): Promise<ProductMatch | null> {
 export async function findProducts(query: string, count = 12): Promise<ProductMatch[]> {
   const results = await rawSearch(query, 35000);
   const matches: ProductMatch[] = [];
+  // Google Shopping returns the same product from several sellers (same photo,
+  // near-identical title) — keep one of each so the grid isn't five copies.
+  const seen = new Set<string>();
   for (const r of results) {
     const match = toMatch(r);
-    if (match) matches.push(match);
+    if (!match) continue;
+    const key = `${match.image}|${(match.title ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 40)}`;
+    const imageKey = match.image;
+    if (seen.has(key) || seen.has(imageKey)) continue;
+    seen.add(key); seen.add(imageKey);
+    matches.push(match);
     if (matches.length >= count) break;
   }
   return matches;

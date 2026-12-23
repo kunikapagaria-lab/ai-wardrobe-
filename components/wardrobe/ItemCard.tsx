@@ -45,7 +45,7 @@ export function ItemCard({ item, onToggleFavorite, onDelete, onClick }: Props) {
           "absolute top-2 right-2 w-8 h-8 rounded-full flex items-center justify-center transition-all",
           item.is_favorite
             ? "bg-white shadow-sm"
-            : "bg-black/20 opacity-70 md:opacity-0 md:group-hover:opacity-100"
+            : "bg-black/20 opacity-70 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
         )}
       >
         <Heart className={cn("w-3.5 h-3.5", item.is_favorite ? "fill-red-500 text-red-500" : "text-white")} />
@@ -55,7 +55,7 @@ export function ItemCard({ item, onToggleFavorite, onDelete, onClick }: Props) {
       <button
         onClick={(e) => { e.stopPropagation(); onDelete(item.id); }}
         aria-label="Delete item"
-        className="absolute top-2 left-2 w-8 h-8 rounded-full bg-black/20 text-white flex items-center justify-center opacity-70 md:opacity-0 md:group-hover:opacity-100 transition-all hover:bg-red-500"
+        className="absolute top-2 left-2 w-8 h-8 rounded-full bg-black/20 text-white flex items-center justify-center opacity-70 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-all hover:bg-red-500"
       >
         <Trash2 className="w-3 h-3" />
       </button>

@@ -92,6 +92,11 @@ export async function analyzeClothing(photoUrl: string): Promise<ClothingTags> {
   if (!match) throw new Error("Invalid AI response");
 
   const tags = parseModelJson<ClothingTags>(match[0]);
+  const uniq = <T,>(a: T[] | undefined) => (Array.isArray(a) ? [...new Set(a)] : a);
+  tags.colors = uniq(tags.colors) as string[];
+  tags.style = uniq(tags.style) as ClothingTags["style"];
+  tags.occasion = uniq(tags.occasion) as ClothingTags["occasion"];
+  tags.season = uniq(tags.season) as ClothingTags["season"];
   if (!tags.colors) tags.colors = ["unknown"];
   if (!tags.style) tags.style = ["casual"];
   if (!tags.occasion) tags.occasion = ["casual"];

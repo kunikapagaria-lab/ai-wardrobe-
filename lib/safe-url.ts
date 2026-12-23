@@ -21,6 +21,9 @@ function isPrivateAddress(ip: string): boolean {
   );
 }
 
+// Built-in sample model photos used by the Try-On "Instant Demo Presets".
+const TRUSTED_HOSTS = new Set(["images.unsplash.com"]);
+
 function isOwnStorageUrl(u: URL): boolean {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base) return false;
@@ -51,7 +54,7 @@ export async function checkImageUrl(raw: unknown, { allowExternal }: { allowExte
   try { u = new URL(raw); } catch { return "Invalid image URL"; }
   if (u.protocol !== "https:") return "Only https image URLs are allowed";
   if (u.username || u.password) return "Invalid image URL";
-  if (isOwnStorageUrl(u)) return null;
+  if (isOwnStorageUrl(u) || TRUSTED_HOSTS.has(u.hostname)) return null;
   if (!allowExternal) return "Image must be one uploaded to your wardrobe";
 
   const host = u.hostname.replace(/^\[|\]$/g, "");

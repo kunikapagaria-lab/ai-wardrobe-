@@ -111,6 +111,12 @@ export function ProductPickerDialog({ open, onClose, initialQuery, onSelect }: P
                     {/* eslint-disable-next-line @next/next/no-img-element -- external retailer CDN, arbitrary hosts */}
                     <img src={r.image} alt={r.title ?? query} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+                    {(r.title || r.price) && (
+                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1.5 pt-5 pb-1 text-left text-[10px] leading-tight text-white">
+                        {r.price && <span className="block font-semibold">{r.price}</span>}
+                        {r.title && <span className="block truncate">{r.title}</span>}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>

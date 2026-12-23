@@ -33,7 +33,7 @@ function LookCard({ photo, onDelete }: { photo: OutfitPhoto; onDelete: (id: stri
       <button
         onClick={() => onDelete(photo.id)}
         aria-label="Delete look"
-        className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center opacity-70 md:opacity-0 md:group-hover:opacity-100 transition-all hover:bg-red-500 group/btn"
+        className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center opacity-70 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-all hover:bg-red-500 group/btn"
       >
         <Trash2 className="w-3 h-3 text-red-500 group-hover/btn:text-white" />
       </button>

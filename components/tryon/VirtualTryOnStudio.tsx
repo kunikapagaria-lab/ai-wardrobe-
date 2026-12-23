@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Sparkles, Shirt, Layers, User, ArrowRight, RotateCcw, Check, Loader2, Image as ImageIcon } from "lucide-react";
+import { Sparkles, Shirt, User, Check, Loader2, Image as ImageIcon } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import { toast } from "@/lib/toast";

@@ -62,6 +62,14 @@ function lookKey(items: CanvasLookItem[]): string {
   return items.map((i) => `${i.shopUrl}@${Math.round(i.x)},${Math.round(i.y)}`).sort().join("|");
 }
 
+// Items used to be saved with no name at all, so every card fell back to a bare
+// category label. Derive a readable default ("Cream Top") from the AI tags.
+function defaultItemName(tags: ClothingItem["tags"]): string {
+  const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+  const color = tags.colors?.[0] && tags.colors[0] !== "unknown" ? cap(tags.colors[0]) : "";
+  return [color, cap(tags.category ?? "item")].filter(Boolean).join(" ");
+}
+
 async function callApi<T>(path: string, body: object): Promise<T> {
   const res = await fetch(path, {
     method: "POST",
@@ -251,7 +259,7 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
 
       const { data, error } = await supabase
         .from("clothing_items")
-        .insert({ user_id: user.id, photo_url: photoUrl, thumbnail_url: thumbnailUrl ?? null, tags })
+        .insert({ user_id: user.id, photo_url: photoUrl, thumbnail_url: thumbnailUrl ?? null, tags, name: defaultItemName(tags) })
         .select().single();
 
       if (error) throw new Error(error.message);

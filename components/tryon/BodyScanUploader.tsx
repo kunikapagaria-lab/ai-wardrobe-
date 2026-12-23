@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
-import { Upload, User, Sparkles, CheckCircle2, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Upload, User, CheckCircle2, Loader2 } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { toast } from "@/lib/toast";
 
@@ -99,7 +99,7 @@ export function BodyScanUploader({ onCompleted }: { onCompleted?: () => void }) 
                 alt="Full body scan preview"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+              <div className="absolute inset-0 bg-black/40 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
@@ -154,6 +154,45 @@ export function BodyScanUploader({ onCompleted }: { onCompleted?: () => void }) 
                   </div>
                 </button>
               ))}
+            </div>
+
+            <h3 className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--text-secondary)" }}>
+              Your Details (optional)
+            </h3>
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              <label className="text-[10px] font-medium" style={{ color: "var(--text-muted)" }}>
+                Height (cm)
+                <input
+                  type="number" min={100} max={230} inputMode="numeric"
+                  value={heightCm}
+                  onChange={(e) => setHeightCm(e.target.value)}
+                  placeholder="170"
+                  className="mt-1 w-full px-2 py-1.5 text-xs rounded-lg border outline-none focus:border-[var(--primary)]"
+                  style={{ borderColor: "var(--border)", color: "var(--text)" }}
+                />
+              </label>
+              <label className="text-[10px] font-medium" style={{ color: "var(--text-muted)" }}>
+                Body shape
+                <select
+                  value={bodyShape}
+                  onChange={(e) => setBodyShape(e.target.value)}
+                  className="mt-1 w-full px-2 py-1.5 text-xs rounded-lg border outline-none bg-white focus:border-[var(--primary)]"
+                  style={{ borderColor: "var(--border)", color: "var(--text)" }}
+                >
+                  {["athletic", "slim", "average", "curvy", "broad"].map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+              </label>
+              <label className="text-[10px] font-medium" style={{ color: "var(--text-muted)" }}>
+                Fit
+                <select
+                  value={fitPref}
+                  onChange={(e) => setFitPref(e.target.value)}
+                  className="mt-1 w-full px-2 py-1.5 text-xs rounded-lg border outline-none bg-white focus:border-[var(--primary)]"
+                  style={{ borderColor: "var(--border)", color: "var(--text)" }}
+                >
+                  {["fitted", "regular", "relaxed", "oversized"].map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+              </label>
             </div>
 
             <h3 className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--text-secondary)" }}>

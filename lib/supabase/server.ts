@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { cache } from "react";
 import { cookies } from "next/headers";
 
 export async function createClient() {
@@ -20,3 +21,11 @@ export async function createClient() {
     }
   );
 }
+
+// Memoised per request: the shell layout, the app layout and the page all need
+// the current user, and each getUser() is a network call to Supabase.
+export const getCurrentUser = cache(async () => {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  return user;
+});
