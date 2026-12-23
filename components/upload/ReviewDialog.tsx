@@ -79,6 +79,7 @@ function PieceForm({ jobId, position, total, onPrev, onNext }: { jobId: string; 
   };
 
   return (
+    <div className="flex flex-col min-h-0 flex-1">
     <div className="overflow-y-auto p-5 space-y-4">
       {unsure && (
         <p className="flex items-center gap-2 text-xs rounded-xl p-2.5" style={{ background: "var(--primary-light)", color: "var(--primary-dark)" }}>
@@ -86,7 +87,7 @@ function PieceForm({ jobId, position, total, onPrev, onNext }: { jobId: string; 
         </p>
       )}
       <div className="grid sm:grid-cols-[170px_1fr] gap-4">
-        <div className="relative aspect-square sm:aspect-[4/5] rounded-xl overflow-hidden border" style={{ borderColor: "var(--border)", background: "linear-gradient(to bottom, #F7EEDD, #EBDCC0)" }}>
+        <div className="relative h-40 sm:h-auto sm:aspect-[4/5] rounded-xl overflow-hidden border" style={{ borderColor: "var(--border)", background: "linear-gradient(to bottom, #F7EEDD, #EBDCC0)" }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- already-optimised storage URL, shown large once */}
           <img src={item.thumbnail_url ?? item.photo_url} alt={name || "New piece"} className="absolute inset-0 w-full h-full object-contain p-2" style={{ filter: "drop-shadow(0 6px 5px rgba(60,35,10,0.25))" }} />
         </div>
@@ -121,7 +122,8 @@ function PieceForm({ jobId, position, total, onPrev, onNext }: { jobId: string; 
       <Chips label="Good for" options={OCCASIONS.map((o) => ({ key: o.key as Occasion, label: o.label }))} value={tags.occasion} onChange={(v) => set({ occasion: v })} />
       <Chips label="Season" options={SEASONS.map((s) => ({ key: s, label: s }))} value={tags.season} onChange={(v) => set({ season: v })} />
 
-      <div className="flex items-center justify-between gap-2 pt-1">
+    </div>
+      <div className="shrink-0 px-5 py-3 border-t flex flex-wrap items-center justify-between gap-2" style={{ borderColor: "var(--border)" }}>
         <button type="button" onClick={discard} disabled={busy} className="closet-action" style={{ color: "var(--danger)" }}><Trash2 className="w-4 h-4" /> Remove</button>
         <div className="flex items-center gap-2">
           <button type="button" onClick={onPrev} disabled={position === 0 || busy} aria-label="Previous piece" className="closet-action" style={{ padding: "8px 10px" }}><ChevronLeft className="w-4 h-4" /></button>

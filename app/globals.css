@@ -336,6 +336,8 @@ body {
    flat cutouts, and every animation is transform/opacity so it stays at 60fps. */
 .closet-room {
   display: grid;
+  /* minmax(0,…) lets the column shrink to the screen; otherwise wide rails stretch the whole page on phones. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   padding: 18px;
   border-radius: 28px;
@@ -347,10 +349,11 @@ body {
 }
 .closet-wall-back, .closet-shelf { grid-column: 1 / -1; }
 @media (min-width: 1024px) {
-  .closet-room { grid-template-columns: 1fr 320px 1fr; align-items: start; perspective: 1600px; }
+  .closet-room { grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr); align-items: start; perspective: 1600px; }
   .closet-wall-left { transform: rotateY(9deg); transform-origin: right center; }
   .closet-wall-right { transform: rotateY(-9deg); transform-origin: left center; }
 }
+.closet-room > * { min-width: 0; }
 .closet-room-flat .closet-wall { transform: none !important; }
 
 .closet-wall {
