@@ -20,6 +20,7 @@ interface Props {
   selected: boolean;
   active: boolean;
   index: number;
+  dimmed?: boolean;
   onToggle: (item: ClothingItem) => void;
 }
 
@@ -28,7 +29,7 @@ interface Props {
  * clean cutout fall back to a polaroid clipped to the line, so a rail never
  * shows a wrinkled photo pretending to be a cutout.
  */
-export function Garment({ item, selected, active, index, onToggle }: Props) {
+export function Garment({ item, selected, active, index, dimmed, onToggle }: Props) {
   const label = item.name || CATEGORY_LABELS[item.tags.category] || item.tags.category;
   const hasCutout = !!item.thumbnail_url;
   const src = item.thumbnail_url ?? item.photo_url;
@@ -36,7 +37,7 @@ export function Garment({ item, selected, active, index, onToggle }: Props) {
 
   return (
     <div
-      className={`closet-garment ${hasCutout ? "closet-garment-cutout" : ""} ${active ? "closet-garment-active" : ""} ${selected ? "closet-garment-selected" : ""}`}
+      className={`closet-garment ${hasCutout ? "closet-garment-cutout" : ""} ${active ? "closet-garment-active" : ""} ${selected ? "closet-garment-selected" : ""} ${dimmed ? "closet-dim" : ""}`}
       style={{ width: GARMENT_W, ["--sway-delay" as string]: `${(index % 7) * -0.6}s` }}
     >
       <button

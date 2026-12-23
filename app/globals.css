@@ -462,3 +462,22 @@ body {
 .closet-tile-caption { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
 .closet-tile-selected .closet-tile-img { opacity: 0.5; }
 .closet-onpodium-tile { top: 2px; font-size: 9px; padding: 1px 6px; }
+
+/* Dresser swatches, dimming, looks wall */
+.closet-dresser { grid-column: 1 / -1; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,0.65); border: 1px solid var(--border); }
+.closet-swatch { position: relative; width: 30px; height: 30px; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border), 0 2px 4px rgba(60,35,10,0.2); cursor: pointer; }
+.closet-swatch:hover { transform: scale(1.1); }
+.closet-swatch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.closet-swatch-on { box-shadow: 0 0 0 2px var(--primary), 0 2px 6px rgba(60,35,10,0.3); transform: scale(1.15); }
+.closet-swatch-count { position: absolute; right: -4px; bottom: -4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 9px; font-weight: 700; line-height: 13px; color: var(--text-secondary); text-align: center; }
+.closet-dim { opacity: 0.2 !important; filter: grayscale(0.6); }
+
+.closet-looks { grid-column: 1 / -1; padding: 14px; border-radius: 20px; background: linear-gradient(to bottom, rgba(255,255,255,0.75), rgba(242,225,200,0.5)); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(80,50,20,0.14); }
+.closet-looks-row { display: flex; gap: 16px; overflow-x: auto; padding: 4px 4px 8px; scrollbar-width: none; }
+.closet-looks-row::-webkit-scrollbar { display: none; }
+.closet-frame { flex: none; width: 132px; background: none; border: 0; padding: 0; cursor: pointer; text-align: center; }
+.closet-frame:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+.closet-frame-mat { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 10px; background: #fff; border: 6px solid #8F5A32; border-radius: 3px; box-shadow: 0 8px 14px rgba(60,35,10,0.3), inset 0 0 0 1px #E8DAC0; transition: transform 0.2s ease; }
+.closet-frame:hover .closet-frame-mat { transform: translateY(-3px) rotate(-0.6deg); }
+.closet-frame-cell { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1.1; background: #FBF5EA; }
+.closet-frame-caption { display: block; margin-top: 8px; font-size: 11px; font-weight: 600; text-transform: capitalize; color: var(--text-secondary); }

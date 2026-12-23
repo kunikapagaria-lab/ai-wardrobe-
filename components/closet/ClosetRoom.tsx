@@ -4,11 +4,15 @@ import Link from "next/link";
 import { LayoutGrid, Rows3 } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { toast } from "@/lib/toast";
-import { applySelection, podiumRank, zoneOf } from "@/lib/closet";
+import { applySelection, matchesColor, podiumRank, zoneOf } from "@/lib/closet";
+import { computePaletteInsights } from "@/lib/palette";
+import { confirm } from "@/lib/confirm";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Rail } from "./Rail";
 import { Podium, type StyleNote } from "./Podium";
 import { Shelf, type ShelfSection } from "./Shelf";
+import { SwatchBar } from "./SwatchBar";
+import { LooksWall } from "./LooksWall";
 import type { ClothingItem } from "@/types";
 
 const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
@@ -19,12 +23,13 @@ const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
 ];
 
 export function ClosetRoom() {
-  const { items, loading, fetchAll, saveOutfit } = useWardrobeStore();
+  const { items, loading, fetchAll, saveOutfit, planOutfit, plannedOutfits, savedOutfits } = useWardrobeStore();
   const [selected, setSelected] = useState<ClothingItem[]>([]);
   const [flat, setFlat] = useState(false);
   const [saving, setSaving] = useState(false);
   const [styling, setStyling] = useState(false);
   const [note, setNote] = useState<StyleNote | null>(null);
+  const [colorFilter, setColorFilter] = useState<string | null>(null);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
@@ -40,6 +45,8 @@ export function ClosetRoom() {
       })),
     [items]
   );
+  const swatches = useMemo(() => computePaletteInsights(items).swatches, [items]);
+  const isDimmed = colorFilter ? (item: ClothingItem) => !matchesColor(item, colorFilter) : undefined;
   const selectedIds = useMemo(() => new Set(selected.map((s) => s.id)), [selected]);
 
   // Outerwear/top/bottom/shoes… in head-to-toe order, whatever order they were tapped in.
@@ -59,6 +66,26 @@ export function ClosetRoom() {
       toast.error(err instanceof Error ? err.message : "Couldn't save the outfit");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleWear = async (date: string) => {
+    const existing = plannedOutfits.find((p) => p.planned_date === date);
+    if (existing) {
+      const ok = await confirm({
+        title: "Replace the planned outfit?",
+        description: "That day already has an outfit planned. Planning this one replaces it.",
+        confirmLabel: "Replace",
+        danger: false,
+      });
+      if (!ok) return;
+    }
+    try {
+      await planOutfit(date, pieces.map((p) => p.id), "casual");
+      toast.success(`Planned for ${new Date(date + "T00:00").toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })} — see Calendar`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't plan the outfit");
+      throw err;
     }
   };
 
@@ -114,21 +141,24 @@ export function ClosetRoom() {
         </div>
       ) : (
         <div className={`closet-room ${flat ? "closet-room-flat" : ""}`}>
-          <Rail title="Dresses & Outerwear" items={back} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a dress or coat" side="back" flat={flat} />
-          <Rail title="Tops" items={tops} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a top" side="left" flat={flat} />
+          <SwatchBar swatches={swatches} active={colorFilter} onChange={setColorFilter} />
+          <Rail title="Dresses & Outerwear" items={back} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a dress or coat" side="back" flat={flat} isDimmed={isDimmed} />
+          <Rail title="Tops" items={tops} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a top" side="left" flat={flat} isDimmed={isDimmed} />
           <Podium
             pieces={pieces}
             saving={saving}
             styling={styling}
             note={note}
             onStyle={handleStyle}
+            onWear={handleWear}
             onDismissNote={() => setNote(null)}
             onRemove={toggle}
             onClear={() => { setSelected([]); setNote(null); }}
             onSave={handleSave}
           />
-          <Rail title="Bottoms" items={bottoms} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a bottom" side="right" flat={flat} />
-          <Shelf sections={shelfSections} selectedIds={selectedIds} onToggle={toggle} />
+          <Rail title="Bottoms" items={bottoms} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a bottom" side="right" flat={flat} isDimmed={isDimmed} />
+          <Shelf sections={shelfSections} selectedIds={selectedIds} onToggle={toggle} isDimmed={isDimmed} />
+          <LooksWall outfits={savedOutfits} items={items} onPlace={(pcs) => { setNote(null); setSelected(pcs); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
         </div>
       )}
     </div>

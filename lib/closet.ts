@@ -1,4 +1,5 @@
 import type { ClothingItem } from "@/types";
+import { resolveColor } from "@/lib/colors";
 
 // Rules for the 2.5D closet: which rail/shelf a piece lives on, and which pieces
 // can share the podium. Shared by the client (tap to select) and the server
@@ -27,6 +28,10 @@ export function zoneOf(item: ClothingItem): Zone {
   if (slot === "fullbody" || slot === "outerwear") return "back";
   return "shelf";
 }
+
+/** Does this piece have the given palette swatch (by resolved colour label)? */
+export const matchesColor = (item: ClothingItem, label: string) =>
+  item.tags.colors.some((c) => resolveColor(c).label === label);
 
 // Top-to-bottom order on the podium.
 const RANK: Record<Slot, number> = { outerwear: 0, top: 1, fullbody: 1, bottom: 2, shoes: 3, bag: 4, jewelry: 5, accessory: 6 };

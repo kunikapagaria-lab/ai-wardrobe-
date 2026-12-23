@@ -12,9 +12,10 @@ interface Props {
   emptyLabel: string;
   side: "left" | "right" | "back";
   flat: boolean;
+  isDimmed?: (item: ClothingItem) => boolean;
 }
 
-export function Rail({ title, items, selectedIds, onToggle, emptyLabel, side, flat }: Props) {
+export function Rail({ title, items, selectedIds, onToggle, emptyLabel, side, flat, isDimmed }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [moving, setMoving] = useState(false);
@@ -70,7 +71,7 @@ export function Rail({ title, items, selectedIds, onToggle, emptyLabel, side, fl
         {items.length === 0
           ? [0, 1, 2].map((i) => <GhostHanger key={i} label={emptyLabel} href="/wardrobe" />)
           : items.map((item, i) => (
-              <Garment key={item.id} item={item} index={i} active={!flat && i === active} selected={selectedIds.has(item.id)} onToggle={onToggle} />
+              <Garment key={item.id} item={item} index={i} active={!flat && i === active} selected={selectedIds.has(item.id)} dimmed={isDimmed?.(item)} onToggle={onToggle} />
             ))}
       </div>
     </section>

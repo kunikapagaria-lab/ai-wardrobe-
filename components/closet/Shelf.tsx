@@ -14,10 +14,11 @@ interface Props {
   sections: ShelfSection[];
   selectedIds: Set<string>;
   onToggle: (item: ClothingItem) => void;
+  isDimmed?: (item: ClothingItem) => boolean;
 }
 
 /** Shoes, bags and jewellery don't hang — they sit on lit shelves under the rails. Empty sections are hidden. */
-export function Shelf({ sections, selectedIds, onToggle }: Props) {
+export function Shelf({ sections, selectedIds, onToggle, isDimmed }: Props) {
   const filled = sections.filter((s) => s.items.length > 0);
 
   return (
@@ -44,7 +45,7 @@ export function Shelf({ sections, selectedIds, onToggle }: Props) {
                       onClick={() => onToggle(item)}
                       aria-pressed={selected}
                       aria-label={`${label}${selected ? " — on the podium, tap to remove" : " — tap to place on the podium"}`}
-                      className={`closet-tile ${selected ? "closet-tile-selected" : ""}`}
+                      className={`closet-tile ${selected ? "closet-tile-selected" : ""} ${isDimmed?.(item) ? "closet-dim" : ""}`}
                     >
                       <span className="closet-tile-img">
                         <Image src={item.thumbnail_url ?? item.photo_url} alt="" fill sizes="88px" loading="lazy" className="object-contain" />

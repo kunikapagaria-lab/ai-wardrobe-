@@ -2,7 +2,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Bookmark, Shirt, X, Loader2, Wand2 } from "lucide-react";
+import { useState } from "react";
+import { Bookmark, Shirt, X, Loader2, Wand2, CalendarPlus } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import { slotOf } from "@/lib/closet";
 import type { ClothingItem } from "@/types";
@@ -19,6 +20,7 @@ interface Props {
   styling: boolean;
   note: StyleNote | null;
   onStyle: () => void;
+  onWear: (date: string) => Promise<void>;
   onDismissNote: () => void;
   onRemove: (item: ClothingItem) => void;
   onClear: () => void;
@@ -32,8 +34,28 @@ function pieceHeight(item: ClothingItem, count: number): number {
   return small ? Math.min(base * 0.55, 76) : base;
 }
 
-export function Podium({ pieces, saving, styling, note, onStyle, onDismissNote, onRemove, onClear, onSave }: Props) {
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismissNote, onRemove, onClear, onSave }: Props) {
   const reduce = useReducedMotion();
+  const [wearOpen, setWearOpen] = useState(false);
+  const [wearDate, setWearDate] = useState(todayISO);
+  const [planning, setPlanning] = useState(false);
+
+  const planIt = async () => {
+    setPlanning(true);
+    try {
+      await onWear(wearDate);
+      setWearOpen(false);
+    } catch {
+      // the parent already showed a toast; keep the picker open so they can retry
+    } finally {
+      setPlanning(false);
+    }
+  };
 
   return (
     <section className="closet-podium-wrap" aria-label="Center podium">
@@ -96,10 +118,31 @@ export function Podium({ pieces, saving, styling, note, onStyle, onDismissNote, 
         <Link href="/try-on" className="closet-action">
           <Shirt className="w-4 h-4" /> Try on
         </Link>
+        <button type="button" onClick={() => setWearOpen((o) => !o)} disabled={pieces.length === 0} aria-expanded={wearOpen} className="closet-action">
+          <CalendarPlus className="w-4 h-4" /> Wear on…
+        </button>
         <button type="button" onClick={onClear} disabled={pieces.length === 0} className="closet-action">
           Clear
         </button>
       </div>
+      {wearOpen && pieces.length > 0 && (
+        <div className="closet-note" role="group" aria-label="Plan this outfit on a date">
+          <label className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-secondary)" }} htmlFor="closet-wear-date">Wear this outfit on</label>
+          <div className="flex items-center gap-2">
+            <input
+              id="closet-wear-date"
+              type="date"
+              value={wearDate}
+              onChange={(e) => setWearDate(e.target.value)}
+              className="flex-1 px-2 py-1.5 text-xs rounded-lg border outline-none focus:border-[var(--primary)]"
+              style={{ borderColor: "var(--border)", color: "var(--text)" }}
+            />
+            <button type="button" onClick={planIt} disabled={!wearDate || planning} className="closet-action closet-action-primary" style={{ padding: "6px 12px" }}>
+              {planning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Plan it"}
+            </button>
+          </div>
+        </div>
+      )}
       {note && (
         <div className="closet-note" role="status">
           <button type="button" onClick={onDismissNote} aria-label="Dismiss styling note" className="closet-note-x"><X className="w-3.5 h-3.5" /></button>
