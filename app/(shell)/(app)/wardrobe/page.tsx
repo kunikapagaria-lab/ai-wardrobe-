@@ -140,7 +140,7 @@ export default function WardrobePage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: "var(--text)" }}>Wardrobe</h1>
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>{items.length} pieces · {outfitPhotos.length} looks</p>
+          <p className="text-sm" style={{ color: "var(--text-muted)" }}>{items.length} pieces · {outfitPhotos.length} outfit photos</p>
         </div>
         <button
           onClick={() => setShowUpload(true)}
@@ -163,7 +163,7 @@ export default function WardrobePage() {
               tab === t ? "bg-white shadow-sm text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
             )}
           >
-            {t} {t === "pieces" ? `(${items.length})` : `(${outfitPhotos.length})`}
+            {t === "looks" ? "outfit photos" : t} {t === "pieces" ? `(${items.length})` : `(${outfitPhotos.length})`}
           </button>
         ))}
       </div>
@@ -209,7 +209,7 @@ export default function WardrobePage() {
 
           {/* Category filters */}
           <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
-            {WARDROBE_FILTERS.map((f) => (
+            {WARDROBE_FILTERS.filter((f) => f.key === "all" || f.key === filter || items.some((i) => i.tags.category === f.key)).map((f) => (
               <button
                 key={f.key}
                 onClick={() => setFilter(f.key)}

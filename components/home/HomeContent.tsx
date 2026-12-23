@@ -128,7 +128,7 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
 
   // Real account data — only fetched/shown once signed in, so this reflects
   // whatever the user has actually saved (wardrobe items, wishlist looks).
-  const { items, wishlistItems, fetchAll } = useWardrobeStore();
+  const { items, wishlistItems, fetchAll, hasLoaded } = useWardrobeStore();
   useEffect(() => {
     if (isLoggedIn) fetchAll();
   }, [isLoggedIn, fetchAll]);
@@ -179,7 +179,7 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                   <Shirt className="w-4.5 h-4.5" style={{ color: "var(--w-primary)" }} />
                 </div>
                 <div>
-                  <p className="text-lg font-bold leading-none" style={{ color: "var(--w-card-text)" }}>{items.length}</p>
+                  <p className="text-lg font-bold leading-none" style={{ color: "var(--w-card-text)" }}>{hasLoaded ? items.length : "–"}</p>
                   <p className="text-xs mt-0.5" style={{ color: "var(--w-card-text-muted)" }}>Items in your closet</p>
                 </div>
               </div>
@@ -188,7 +188,7 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                   <Bookmark className="w-4.5 h-4.5" style={{ color: "var(--w-primary)" }} />
                 </div>
                 <div>
-                  <p className="text-lg font-bold leading-none" style={{ color: "var(--w-card-text)" }}>{wishlistItems.length}</p>
+                  <p className="text-lg font-bold leading-none" style={{ color: "var(--w-card-text)" }}>{hasLoaded ? wishlistItems.length : "–"}</p>
                   <p className="text-xs mt-0.5" style={{ color: "var(--w-card-text-muted)" }}>Saved to your wishlist</p>
                 </div>
               </div>

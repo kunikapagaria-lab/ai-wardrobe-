@@ -28,11 +28,11 @@ export function CanvasView({ isLoggedIn }: { isLoggedIn: boolean }) {
       {isLoggedIn && (
         <section className="mt-10">
           <h2 className="text-lg font-bold mb-3" style={{ color: "var(--text)" }}>
-            Saved looks ({canvasLooks.length})
+            Saved canvases ({canvasLooks.length})
           </h2>
           {canvasLooks.length === 0 ? (
             <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-              Arrange some products on the canvas and tap &ldquo;Save look&rdquo; — it&apos;ll show up here.
+              Arrange some products on the canvas and tap &ldquo;Save look&rdquo; — it&apos;ll show up here as a saved canvas.
             </p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">

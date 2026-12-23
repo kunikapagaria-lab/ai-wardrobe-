@@ -108,7 +108,7 @@ export default function OutfitsPage() {
               tab === t ? "bg-white shadow-sm text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
             )}
           >
-            {t === "occasions" ? "Occasions" : t === "mix" ? "Mix & Match" : `Saved (${savedOutfits.length})`}
+            {t === "occasions" ? "Occasions" : t === "mix" ? "Mix & Match" : `Saved outfits (${savedOutfits.length})`}
           </button>
         ))}
       </div>

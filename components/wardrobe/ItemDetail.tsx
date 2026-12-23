@@ -1,12 +1,12 @@
 "use client";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X, Heart, Trash2, Loader2, Shirt } from "lucide-react";
+import { X, Heart, Trash2, Loader2, Shirt, Plus } from "lucide-react";
 import { useState } from "react";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import { confirm } from "@/lib/confirm";
-import type { ClothingItem, ClothingCategory } from "@/types";
+import type { ClothingItem, ClothingCategory, ClothingStyle, Occasion } from "@/types";
 
 interface Props {
   item: ClothingItem;
@@ -17,10 +17,53 @@ interface Props {
   onToggleFavorite: (id: string) => Promise<void>;
 }
 
+const uniq = <T,>(a: T[] | undefined): T[] => [...new Set(a ?? [])];
+
+function TagGroup({ label, tags, onChange }: { label: string; tags: string[]; onChange: (tags: string[]) => void }) {
+  const [draft, setDraft] = useState("");
+  const add = () => {
+    const t = draft.trim().toLowerCase();
+    if (t && !tags.includes(t)) onChange([...tags, t]);
+    setDraft("");
+  };
+  return (
+    <div>
+      <p className="text-[11px] font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{label}</p>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {tags.map((tag) => (
+          <span key={tag} className="inline-flex items-center gap-1 text-xs pl-2.5 pr-1.5 py-1 rounded-full bg-[var(--background)] font-medium capitalize" style={{ color: "var(--text-secondary)" }}>
+            {tag}
+            <button type="button" onClick={() => onChange(tags.filter((t) => t !== tag))} aria-label={`Remove ${tag}`} className="rounded-full hover:bg-black/10 p-0.5">
+              <X className="w-3 h-3" />
+            </button>
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-1">
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
+            placeholder="Add…"
+            aria-label={`Add ${label.toLowerCase()} tag`}
+            className="w-20 text-xs px-2 py-1 rounded-full border outline-none focus:border-[var(--primary)]"
+            style={{ borderColor: "var(--border)", color: "var(--text)" }}
+          />
+          <button type="button" onClick={add} aria-label="Add tag" className="p-1 rounded-full hover:bg-black/5">
+            <Plus className="w-3.5 h-3.5" style={{ color: "var(--primary)" }} />
+          </button>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function ItemDetail({ item, onClose, onUpdate, onDelete, onLogWear, onToggleFavorite }: Props) {
   const [name, setName] = useState(item.name ?? "");
   const [notes, setNotes] = useState(item.notes ?? "");
   const [category, setCategory] = useState(item.tags.category);
+  const [colors, setColors] = useState<string[]>(() => uniq(item.tags.colors));
+  const [styleTags, setStyleTags] = useState<string[]>(() => uniq(item.tags.style));
+  const [occasionTags, setOccasionTags] = useState<string[]>(() => uniq(item.tags.occasion));
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [daysSinceWorn, setDaysSinceWorn] = useState<number | null>(() =>
@@ -33,7 +76,7 @@ export function ItemDetail({ item, onClose, onUpdate, onDelete, onLogWear, onTog
       await onUpdate(item.id, {
         name: name || undefined,
         notes: notes || undefined,
-        tags: { ...item.tags, category },
+        tags: { ...item.tags, category, colors, style: styleTags as ClothingStyle[], occasion: occasionTags as Occasion[] },
       });
     }
     finally { setSaving(false); }
@@ -81,12 +124,11 @@ export function ItemDetail({ item, onClose, onUpdate, onDelete, onLogWear, onTog
 
         {/* Tags */}
         <div className="px-6 py-4 border-b" style={{ borderColor: "var(--border)" }}>
-          <div className="flex flex-wrap gap-1.5">
-            {[CATEGORY_LABELS[item.tags.category], ...item.tags.colors, ...item.tags.style, ...item.tags.occasion].map((tag, i) => (
-              <span key={i} className="text-xs px-2.5 py-1 rounded-full bg-[var(--background)] font-medium capitalize" style={{ color: "var(--text-secondary)" }}>
-                {tag}
-              </span>
-            ))}
+          <div className="space-y-2.5">
+            <TagGroup label="Colors" tags={colors} onChange={setColors} />
+            <TagGroup label="Style" tags={styleTags} onChange={setStyleTags} />
+            <TagGroup label="Occasion" tags={occasionTags} onChange={setOccasionTags} />
+            <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>Tap × to remove a tag, or type one and press Enter. Press Save to keep changes.</p>
           </div>
         </div>
 

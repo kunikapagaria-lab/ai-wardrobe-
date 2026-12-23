@@ -13,7 +13,10 @@ interface WardrobeState {
   canvasLooks: CanvasLook[];
   bodyProfile: UserBodyProfile | null;
   tryOnRenders: VirtualTryOnRender[];
+  /** True until the first fetchAll finishes — pages show skeletons (not "0" counts) meanwhile. */
   loading: boolean;
+  /** True once data has been loaded at least once; later fetchAll calls refresh silently. */
+  hasLoaded: boolean;
   uploading: boolean;
 
   fetchAll: () => Promise<void>;
@@ -102,11 +105,14 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
   canvasLooks: [],
   bodyProfile: null,
   tryOnRenders: [],
-  loading: false,
+  loading: true,
+  hasLoaded: false,
   uploading: false,
 
   fetchAll: async () => {
-    set({ loading: true });
+    // Only block the UI on the very first load. Revisiting a page re-fetches
+    // in the background so navigation is instant instead of a skeleton flash.
+    if (!get().hasLoaded) set({ loading: true });
     const supabase = createClient();
     const user = await getUserSafe(supabase);
     if (!user) { set({ loading: false }); return; }
@@ -132,6 +138,7 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
       tryOnRenders: (renders.data ?? []) as VirtualTryOnRender[],
       canvasLooks: (looks.data ?? []) as CanvasLook[],
       loading: false,
+      hasLoaded: true,
     });
   },
 
@@ -535,7 +542,13 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
           items: items.map(({ id, x, y, image, shopUrl, title }) => ({ id, x, y, image, shopUrl, title })),
         })
         .select().single();
-      if (error) throw new Error(error.message);
+      if (error) {
+        // 42P01 / PGRST205: table missing because the schema.sql migration hasn't been run yet.
+        if (error.code === "42P01" || error.code === "PGRST205" || /canvas_looks/.test(error.message)) {
+          throw new Error("Saving looks isn't set up yet — the site owner still needs to run the latest database update.");
+        }
+        throw new Error(error.message);
+      }
       set((s) => ({ canvasLooks: [data as CanvasLook, ...s.canvasLooks] }));
       return true;
     } finally {

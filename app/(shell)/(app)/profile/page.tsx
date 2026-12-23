@@ -45,7 +45,7 @@ export default function ProfilePage() {
 
   const stats = [
     { label: "Total pieces", value: items.length, icon: Shirt },
-    { label: "Outfit looks", value: outfitPhotos.length, icon: Images },
+    { label: "Outfit photos", value: outfitPhotos.length, icon: Images },
     { label: "Saved outfits", value: savedOutfits.length, icon: Bookmark },
     { label: "Never worn", value: unworn, icon: Moon },
   ];

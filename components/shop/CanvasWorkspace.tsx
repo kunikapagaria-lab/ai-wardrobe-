@@ -92,7 +92,7 @@ export function CanvasWorkspace({ items, onItemsChange, height = 460, isLoggedIn
     setSaving(true);
     try {
       const saved = await saveCanvasLook(items);
-      toast.success(saved ? "Look saved — find it under Saved looks below" : "This look is already saved");
+      toast.success(saved ? "Look saved — find it under Saved canvases below" : "This look is already saved");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't save look");
     } finally {

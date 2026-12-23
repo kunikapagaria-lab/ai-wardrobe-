@@ -7,8 +7,20 @@ interface Props {
 
 const ORDER: ColorFamily[] = ["neutral", "warm", "cool", "bright", "pastel"];
 
+// Rounding each share on its own can sum to 99 or 101 — hand the leftover
+// points to the largest remainders so the labels always add up to 100.
+function wholePercents(counts: Record<ColorFamily, number>, total: number): Record<ColorFamily, number> {
+  const raw = ORDER.map((f) => ({ f, exact: (counts[f] / total) * 100 }));
+  const out = Object.fromEntries(raw.map((r) => [r.f, Math.floor(r.exact)])) as Record<ColorFamily, number>;
+  let left = 100 - Object.values(out).reduce((a, b) => a + b, 0);
+  raw.sort((a, b) => (b.exact - Math.floor(b.exact)) - (a.exact - Math.floor(a.exact)));
+  for (const r of raw) { if (left <= 0) break; if (counts[r.f] > 0) { out[r.f]++; left--; } }
+  return out;
+}
+
 export function FamilyDistributionBar({ familyCounts, total }: Props) {
   if (total === 0) return null;
+  const pcts = wholePercents(familyCounts, total);
 
   return (
     <div>
@@ -20,7 +32,7 @@ export function FamilyDistributionBar({ familyCounts, total }: Props) {
             <div
               key={family}
               style={{ width: `${pct}%`, background: FAMILY_SWATCH[family] }}
-              title={`${FAMILY_LABELS[family]} · ${Math.round(pct)}%`}
+              title={`${FAMILY_LABELS[family]} · ${pcts[family]}%`}
             />
           );
         })}
@@ -30,7 +42,7 @@ export function FamilyDistributionBar({ familyCounts, total }: Props) {
           <div key={family} className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full" style={{ background: FAMILY_SWATCH[family] }} />
             <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
-              {FAMILY_LABELS[family]} · {Math.round((familyCounts[family] / total) * 100)}%
+              {FAMILY_LABELS[family]} · {pcts[family]}%
             </span>
           </div>
         ))}

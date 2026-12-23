@@ -32,8 +32,9 @@ export function WardrobeDoorsIntro({ children }: { children: React.ReactNode }) 
   // timers pointlessly. On a first visit, it marks the session as seen so
   // the *next* page load's blocking script hides the intro before paint.
   useEffect(() => {
-    if (sessionStorage.getItem(SEEN_KEY)) {
+    if (sessionStorage.getItem(SEEN_KEY) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       Promise.resolve().then(() => setPhase("hidden"));
+      sessionStorage.setItem(SEEN_KEY, "1");
       return;
     }
     sessionStorage.setItem(SEEN_KEY, "1");
@@ -74,14 +75,33 @@ export function WardrobeDoorsIntro({ children }: { children: React.ReactNode }) 
   }, [phase]);
 
   const stageVisible = phase === "closed" || phase === "opening";
+
+  // Let visitors skip the intro: click/tap anywhere, or press any key.
+  useEffect(() => {
+    if (!stageVisible) return;
+    const skip = () => setPhase("hidden");
+    window.addEventListener("keydown", skip);
+    return () => window.removeEventListener("keydown", skip);
+  }, [stageVisible]);
   const opening = phase === "opening";
 
   return (
     <>
       {stageVisible && (
+        <button
+          type="button"
+          onClick={() => setPhase("hidden")}
+          className="wd-skip-intro"
+        >
+          Skip intro
+        </button>
+      )}
+      {stageVisible && (
         <div
           className={`wardrobe-stage ${opening ? "wardrobe-stage-opening" : ""}`}
           aria-hidden="true"
+          onClick={() => setPhase("hidden")}
+          style={{ cursor: "pointer" }}
         >
           <div className={`wardrobe-cupboard ${visible ? "wardrobe-cupboard-visible" : ""} ${opening ? "wardrobe-cupboard-open" : ""}`}>
             <div className="wardrobe-cupboard-cornice" />
