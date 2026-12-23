@@ -121,3 +121,42 @@ export interface WishlistItem {
   shop_url: string;
   created_at: string;
 }
+
+export interface CanvasLookItem {
+  id: string;
+  x: number;
+  y: number;
+  image: string;
+  shopUrl: string;
+  title?: string;
+}
+
+export interface CanvasLook {
+  id: string;
+  user_id: string;
+  name: string | null;
+  items: CanvasLookItem[];
+  created_at: string;
+}
+
+export interface UserBodyProfile {
+  id: string;
+  user_id: string;
+  body_photo_url: string;
+  height_cm?: number;
+  body_shape?: string;
+  fit_preference?: string;
+  updated_at: string;
+}
+
+export interface VirtualTryOnRender {
+  id: string;
+  user_id: string;
+  body_photo_url: string;
+  garment_photo_url: string;
+  result_photo_url: string;
+  garment_id?: string;
+  category: string;
+  created_at: string;
+}
+

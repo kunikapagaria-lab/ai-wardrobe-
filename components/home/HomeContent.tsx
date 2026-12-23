@@ -156,7 +156,7 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
             className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold shadow-md transition-transform hover:scale-[1.02]"
             style={{ background: "var(--w-primary)", color: "var(--w-primary-text)" }}
           >
-            {isLoggedIn ? "Go to Wardrobe" : "Get Started"}
+            {isLoggedIn ? "Go to Wardrobe" : "View live demo"}
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link

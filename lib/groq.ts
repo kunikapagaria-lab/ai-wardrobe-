@@ -3,8 +3,41 @@ import type { ClothingTags, OutfitPhotoAnalysis } from "@/types";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-const VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
-const TEXT_MODEL = "llama-3.3-70b-versatile";
+// Groq retires models without warning (the previous llama-4-scout / llama-3.3
+// ids now 404 and broke every AI call), so both ids can be overridden by env
+// var without a code change. Check https://console.groq.com/docs/models.
+export const VISION_MODEL = process.env.GROQ_VISION_MODEL ?? "qwen/qwen3.8-27b";
+const TEXT_MODEL = process.env.GROQ_TEXT_MODEL ?? "openai/gpt-oss-120b";
+
+type ChatParams = Parameters<typeof groq.chat.completions.create>[0];
+
+// One retry on rate-limit / server errors, and a readable message instead of
+// Groq's raw error JSON so the UI toast makes sense to a user.
+async function chat(params: Omit<ChatParams, "stream">) {
+  // gpt-oss is a reasoning model: reasoning tokens count against max_tokens,
+  // so keep effort low and leave headroom for the actual JSON answer.
+  const isReasoning = params.model.startsWith("openai/gpt-oss");
+  const req = {
+    ...params,
+    stream: false as const,
+    ...(isReasoning ? { reasoning_effort: "low" as const, max_tokens: (params.max_tokens ?? 1000) + 2000 } : {}),
+  };
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await groq.chat.completions.create(req as never) as Awaited<ReturnType<typeof groq.chat.completions.create>> & { choices: { message: { content: string | null } }[] };
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      const retryable = status === 429 || (status !== undefined && status >= 500);
+      if (retryable && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+      if (status === 429) throw new Error("The AI is busy right now — please try again in a minute.");
+      if (status === 404 || status === 400) throw new Error("The AI model is unavailable. Please contact the site owner.");
+      throw new Error("The AI service had a problem — please try again.");
+    }
+  }
+}
 
 async function fetchImageAsBase64(url: string): Promise<{ base64: string; mime: string }> {
   const res = await fetch(url);
@@ -31,7 +64,7 @@ export async function analyzeClothing(photoUrl: string): Promise<ClothingTags> {
   "confidence": 0.0-1.0
 }`;
 
-  const response = await groq.chat.completions.create({
+  const response = await chat({
     model: VISION_MODEL,
     messages: [{
       role: "user",
@@ -70,7 +103,7 @@ export async function analyzeOutfitPhoto(photoUrl: string): Promise<OutfitPhotoA
   "confidence": 0.9
 }`;
 
-  const response = await groq.chat.completions.create({
+  const response = await chat({
     model: VISION_MODEL,
     messages: [{
       role: "user",
@@ -124,7 +157,7 @@ Rules:
 - No duplicate items across outfits
 - Return ONLY a JSON array: [{"item_ids": ["id1","id2","id3"], "reasoning": "why this works", "style_notes": "styling tip"}]`;
 
-  const response = await groq.chat.completions.create({
+  const response = await chat({
     model: TEXT_MODEL,
     messages: [{ role: "user", content: prompt }],
     temperature: 0.7,
@@ -160,7 +193,7 @@ ${JSON.stringify(summary, null, 2)}
 
 Return ONLY a JSON array: [{"item_ids": ["id1","id2"], "headline": "short catchy name", "reasoning": "why it works", "is_new_pairing": true}]`;
 
-  const response = await groq.chat.completions.create({
+  const response = await chat({
     model: TEXT_MODEL,
     messages: [{ role: "user", content: prompt }],
     temperature: 0.9,
@@ -233,7 +266,7 @@ Rules:
 - Each suggestion must reference 2-4 existing item IDs from the wardrobe it would pair well with (if truly nothing pairs well, reference the closest 1-2 anyway)
 - Return ONLY a JSON array: [{"item_name": "rust corduroy A-line skirt", "category": "bottom", "colors": ["rust"], "style": ["vintage"], "reasoning": "why this complements their specific wardrobe", "pairs_with_item_ids": ["id1","id2"]}]`;
 
-  const response = await groq.chat.completions.create({
+  const response = await chat({
     model: TEXT_MODEL,
     messages: [{ role: "user", content: prompt }],
     temperature: 0.85,

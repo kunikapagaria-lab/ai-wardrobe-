@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPhoto, uploadBase64, deletePhoto } from "@/lib/supabase/storage";
-import type { ClothingItem, OutfitPhoto, SavedOutfit, PlannedOutfit, ShoppingSuggestion, WishlistItem } from "@/types";
+import type { ClothingItem, OutfitPhoto, SavedOutfit, PlannedOutfit, ShoppingSuggestion, WishlistItem, CanvasLook, CanvasLookItem, UserBodyProfile, VirtualTryOnRender } from "@/types";
 
 interface WardrobeState {
   items: ClothingItem[];
@@ -10,10 +10,17 @@ interface WardrobeState {
   savedOutfits: SavedOutfit[];
   plannedOutfits: PlannedOutfit[];
   wishlistItems: WishlistItem[];
+  canvasLooks: CanvasLook[];
+  bodyProfile: UserBodyProfile | null;
+  tryOnRenders: VirtualTryOnRender[];
   loading: boolean;
   uploading: boolean;
 
   fetchAll: () => Promise<void>;
+
+  // Body Profile & Try-On
+  saveBodyPhoto: (file: File | string, details?: { height_cm?: number; body_shape?: string; fit_preference?: string }) => Promise<UserBodyProfile | null>;
+  runVirtualTryOn: (garmentPhotoUrl: string, category: string, garmentId?: string) => Promise<VirtualTryOnRender | null>;
 
   // Items
   addItem: (file: File) => Promise<ClothingItem | null>;
@@ -38,6 +45,10 @@ interface WardrobeState {
   // Wishlist
   saveToWishlist: (suggestion: ShoppingSuggestion) => Promise<void>;
   removeFromWishlist: (id: string) => Promise<void>;
+
+  // Canvas looks
+  saveCanvasLook: (items: CanvasLookItem[], name?: string) => Promise<void>;
+  removeCanvasLook: (id: string) => Promise<void>;
 }
 
 async function callApi<T>(path: string, body: object): Promise<T> {
@@ -69,6 +80,9 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
   savedOutfits: [],
   plannedOutfits: [],
   wishlistItems: [],
+  canvasLooks: [],
+  bodyProfile: null,
+  tryOnRenders: [],
   loading: false,
   uploading: false,
 
@@ -78,12 +92,15 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
     const user = await getUserSafe(supabase);
     if (!user) { set({ loading: false }); return; }
 
-    const [items, photos, saved, planned, wishlist] = await Promise.all([
+    const [items, photos, saved, planned, wishlist, profile, renders, looks] = await Promise.all([
       supabase.from("clothing_items").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("outfit_photos").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("saved_outfits").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("planned_outfits").select("*").eq("user_id", user.id).order("planned_date", { ascending: true }),
       supabase.from("wishlist_items").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+      supabase.from("user_body_profiles").select("*").eq("user_id", user.id).single(),
+      supabase.from("virtual_tryon_renders").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+      supabase.from("canvas_looks").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
     ]);
 
     set({
@@ -92,8 +109,115 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
       savedOutfits: (saved.data ?? []) as SavedOutfit[],
       plannedOutfits: (planned.data ?? []) as PlannedOutfit[],
       wishlistItems: (wishlist.data ?? []) as WishlistItem[],
+      bodyProfile: (profile.data as UserBodyProfile) || null,
+      tryOnRenders: (renders.data ?? []) as VirtualTryOnRender[],
+      canvasLooks: (looks.data ?? []) as CanvasLook[],
       loading: false,
     });
+  },
+
+  saveBodyPhoto: async (fileOrUrl, details) => {
+    set({ uploading: true });
+    const supabase = createClient();
+    try {
+      let photoUrl: string;
+      const user = await getUserSafe(supabase);
+
+      if (typeof fileOrUrl === "string") {
+        photoUrl = fileOrUrl;
+      } else {
+        if (user) {
+          photoUrl = await uploadPhoto(fileOrUrl, user.id);
+        } else {
+          // Local base64 string for offline/guest testing
+          photoUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(fileOrUrl);
+          });
+        }
+      }
+
+      const updatedProfile: UserBodyProfile = {
+        id: get().bodyProfile?.id || "local-profile-id",
+        user_id: user?.id || "guest-user",
+        body_photo_url: photoUrl,
+        height_cm: details?.height_cm ?? get().bodyProfile?.height_cm,
+        body_shape: details?.body_shape ?? get().bodyProfile?.body_shape,
+        fit_preference: details?.fit_preference ?? get().bodyProfile?.fit_preference,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (user) {
+        await supabase
+          .from("user_body_profiles")
+          .upsert({
+            user_id: user.id,
+            body_photo_url: photoUrl,
+            height_cm: updatedProfile.height_cm,
+            body_shape: updatedProfile.body_shape,
+            fit_preference: updatedProfile.fit_preference,
+            updated_at: updatedProfile.updated_at,
+          });
+      }
+
+      set({ bodyProfile: updatedProfile });
+      return updatedProfile;
+    } catch (err) {
+      console.error("Save body photo error:", err);
+      throw err;
+    } finally {
+      set({ uploading: false });
+    }
+  },
+
+  runVirtualTryOn: async (garmentPhotoUrl, category, garmentId) => {
+    const currentBodyPhoto = get().bodyProfile?.body_photo_url;
+    if (!currentBodyPhoto) {
+      throw new Error("Please upload or select a body photo first!");
+    }
+
+    set({ uploading: true });
+    const supabase = createClient();
+    try {
+      const user = await getUserSafe(supabase);
+      const res = await callApi<{ success: boolean; result_photo_url: string }>("/api/virtual-try-on", {
+        body_photo_url: currentBodyPhoto,
+        garment_photo_url: garmentPhotoUrl,
+        category,
+      });
+
+      const newRender: VirtualTryOnRender = {
+        id: `tryon-${Date.now()}`,
+        user_id: user?.id || "guest-user",
+        body_photo_url: currentBodyPhoto,
+        garment_photo_url: garmentPhotoUrl,
+        result_photo_url: res.result_photo_url,
+        garment_id: garmentId,
+        category,
+        created_at: new Date().toISOString(),
+      };
+
+      if (user) {
+        await supabase.from("virtual_tryon_renders").insert({
+          user_id: user.id,
+          body_photo_url: currentBodyPhoto,
+          garment_photo_url: garmentPhotoUrl,
+          result_photo_url: res.result_photo_url,
+          garment_id: garmentId,
+          category,
+        });
+      }
+
+      set((s) => ({ tryOnRenders: [newRender, ...s.tryOnRenders] }));
+      return newRender;
+    } catch (err) {
+      console.error("Virtual Try-On call failed:", err);
+      throw err;
+    } finally {
+      set({ uploading: false });
+    }
   },
 
   addItem: async (file) => {
@@ -364,6 +488,29 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
       .select().single();
     if (error) throw new Error(error.message);
     set((s) => ({ wishlistItems: [data as WishlistItem, ...s.wishlistItems] }));
+  },
+
+  saveCanvasLook: async (items, name) => {
+    const supabase = createClient();
+    const user = await getUserSafe(supabase);
+    if (!user) throw new Error("Please sign in to save looks");
+    const { data, error } = await supabase
+      .from("canvas_looks")
+      .insert({
+        user_id: user.id,
+        name: name ?? null,
+        items: items.map(({ id, x, y, image, shopUrl, title }) => ({ id, x, y, image, shopUrl, title })),
+      })
+      .select().single();
+    if (error) throw new Error(error.message);
+    set((s) => ({ canvasLooks: [data as CanvasLook, ...s.canvasLooks] }));
+  },
+
+  removeCanvasLook: async (id) => {
+    const supabase = createClient();
+    const { error } = await supabase.from("canvas_looks").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+    set((s) => ({ canvasLooks: s.canvasLooks.filter((l) => l.id !== id) }));
   },
 
   removeFromWishlist: async (id) => {

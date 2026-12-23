@@ -9,17 +9,17 @@ import { createClient } from "@/lib/supabase/client";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { toast } from "@/lib/toast";
 import { PENDING_LOOK_KEY, type CanvasItem } from "@/components/shop/CanvasWorkspace";
-import type { ShoppingSuggestion } from "@/types";
 
 const HOME_NAV = { href: "/", label: "Home", icon: Home };
 
-const LOGGED_OUT_NAV = [HOME_NAV, { href: "/login", label: "Sign in", icon: LogIn }];
+const LOGGED_OUT_NAV = [HOME_NAV, { href: "/login", label: "Live demo", icon: LogIn }];
 
 // Exported so the page-slide transition can derive its left-to-right order
 // from the same source instead of duplicating this list.
 export const LOGGED_IN_NAV = [
   HOME_NAV,
   { href: "/wardrobe", label: "Wardrobe", icon: Shirt },
+  { href: "/try-on", label: "Try-On", icon: Sparkles },
   { href: "/outfits", label: "Style AI", icon: Sparkles },
   { href: "/palette", label: "Palette", icon: Palette },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
@@ -29,7 +29,7 @@ export const LOGGED_IN_NAV = [
 ];
 
 function usePendingLookAutoSave() {
-  const saveToWishlist = useWardrobeStore((s) => s.saveToWishlist);
+  const saveCanvasLook = useWardrobeStore((s) => s.saveCanvasLook);
 
   useEffect(() => {
     const raw = localStorage.getItem(PENDING_LOOK_KEY);
@@ -64,21 +64,8 @@ function usePendingLookAutoSave() {
 
       localStorage.removeItem(PENDING_LOOK_KEY);
       try {
-        for (const item of items) {
-          const suggestion: ShoppingSuggestion = {
-            id: crypto.randomUUID(),
-            item_name: item.title ?? "Item",
-            category: "other",
-            colors: [],
-            style: [],
-            reasoning: "Hand-picked in the Canvas",
-            pairs_with: [],
-            image: item.image,
-            shop_url: item.shopUrl,
-          };
-          await saveToWishlist(suggestion);
-        }
-        toast.success(`Saved ${items.length} item${items.length !== 1 ? "s" : ""} from your canvas look`);
+        await saveCanvasLook(items);
+        toast.success("Your canvas look was saved");
       } catch {
         toast.error("Couldn't save your canvas look");
       }

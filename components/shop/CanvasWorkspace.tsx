@@ -9,7 +9,6 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useWardrobeStore } from "@/store/wardrobe";
 import type { ProductMatch } from "@/lib/serpapi";
-import type { ShoppingSuggestion } from "@/types";
 
 export interface CanvasItem extends ProductMatch {
   id: string;
@@ -40,7 +39,7 @@ interface Props {
 export function CanvasWorkspace({ items, onItemsChange, height = 460, isLoggedIn }: Props) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const saveToWishlist = useWardrobeStore((s) => s.saveToWishlist);
+  const saveCanvasLook = useWardrobeStore((s) => s.saveCanvasLook);
 
   // Search state
   const [query, setQuery] = useState("");
@@ -92,22 +91,8 @@ export function CanvasWorkspace({ items, onItemsChange, height = 460, isLoggedIn
     }
     setSaving(true);
     try {
-      for (const item of items) {
-        const suggestion: ShoppingSuggestion = {
-          id: crypto.randomUUID(),
-          item_name: item.title ?? "Item",
-          category: "other",
-          colors: [],
-          style: [],
-          reasoning: "Hand-picked in the Canvas",
-          pairs_with: [],
-          image: item.image,
-          shop_url: item.shopUrl,
-        };
-        await saveToWishlist(suggestion);
-      }
-      toast.success(`Saved ${items.length} item${items.length !== 1 ? "s" : ""} to your wishlist`);
-      onItemsChange([]);
+      await saveCanvasLook(items);
+      toast.success("Look saved — find it under Saved looks below");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't save look");
     } finally {

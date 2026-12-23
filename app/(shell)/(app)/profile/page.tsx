@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Shirt, Images, Bookmark, Moon, LogOut, Loader2 } from "lucide-react";
+import { Shirt, Images, Bookmark, Moon, LogOut, Loader2, Sparkles } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -9,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/lib/toast";
 
 export default function ProfilePage() {
-  const { items, outfitPhotos, savedOutfits, loading, fetchAll } = useWardrobeStore();
+  const { items, outfitPhotos, savedOutfits, bodyProfile, loading, fetchAll } = useWardrobeStore();
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
   const router = useRouter();
@@ -68,6 +69,33 @@ export default function ProfilePage() {
         </div>
       ) : (
       <>
+      {/* Body Scan / Virtual Try-On Banner */}
+      <div className="card bg-gradient-to-r from-emerald-900 to-teal-800 text-white rounded-3xl p-5 mb-6 flex items-center justify-between shadow-sm">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white shrink-0">
+            <Sparkles className="w-6 h-6" />
+          </div>
+          <div>
+            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-emerald-200">
+              Virtual Try-On
+            </span>
+            <h2 className="font-bold text-base mt-1">Full Body Scan & Avatar</h2>
+            <p className="text-xs text-emerald-100/80">
+              {bodyProfile?.body_photo_url
+                ? "Your full-body photo scan is configured and ready."
+                : "Upload your photo scan to start trying on wardrobe items."}
+            </p>
+          </div>
+        </div>
+
+        <Link
+          href="/try-on"
+          className="px-4 py-2 bg-white text-emerald-950 font-bold text-xs rounded-xl shadow hover:bg-emerald-50 transition shrink-0 flex items-center gap-1.5"
+        >
+          Open Studio
+        </Link>
+      </div>
+
       {/* Stats grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         {stats.map((s) => (

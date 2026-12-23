@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
 import Groq from "groq-sdk";
 import { requireUser } from "@/lib/require-auth";
+import { VISION_MODEL } from "@/lib/groq";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-const VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
 
 interface BoundingBox {
   x: number;   // left edge, % of image width
