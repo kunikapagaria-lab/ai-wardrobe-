@@ -25,7 +25,6 @@ const PIECES = {
   "pink-knit-top":         ["Pink Knit Top", "top", ["pink"], ["casual", "minimalist"], ["casual", "date", "college"], ["autumn", "winter"], "knit", "regular"],
   "red-midi-dress":        ["Red Midi Dress", "dress", ["red"], ["party", "vintage"], ["date", "party", "formal"], ["spring", "autumn"], "crepe", "fitted"],
   "striped-tshirt":        ["Striped T-Shirt", "top", ["white", "navy"], ["casual", "minimalist"], ["casual", "college", "travel"], ["spring", "summer"], "cotton", "regular"],
-  "white-shirt":           ["White Shirt", "top", ["white"], ["business", "smart-casual"], ["work", "formal", "college"], ["all-season"], "cotton", "regular"],
   "white-sneakers":        ["White Sneakers", "shoes", ["white"], ["casual", "streetwear"], ["casual", "college", "travel"], ["all-season"], "leather", "regular"],
   "yellow-summer-dress":   ["Yellow Summer Dress", "dress", ["yellow"], ["casual", "bohemian"], ["brunch", "beach", "date"], ["summer", "spring"], "cotton", "flowy"],
 };

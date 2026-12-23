@@ -177,8 +177,8 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
             onSave={handleSave}
           />
           <Rail title="Bottoms" items={bottoms} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a bottom" side="right" flat={flat} isDimmed={isDimmed} />
-          <Runway items={items} onBring={(pcs) => { setNote(null); setSelected(pcs); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
           <Shelf sections={shelfSections} selectedIds={selectedIds} onToggle={toggle} isDimmed={isDimmed} />
+          <Runway items={items} onBring={(pcs) => { setNote(null); setSelected(pcs); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
           <PlannerWall
             planned={plannedOutfits}
             items={items}

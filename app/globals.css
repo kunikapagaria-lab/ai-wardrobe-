@@ -354,6 +354,7 @@ body {
   .closet-wall-right { transform: rotateY(-9deg); transform-origin: left center; }
 }
 .closet-room > * { min-width: 0; }
+.closet-room { isolation: isolate; }
 .closet-room-flat .closet-wall { transform: none !important; }
 
 .closet-wall {
@@ -497,7 +498,7 @@ body {
 .closet-mini-why { margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Layered outfit (podium + runway minis) */
-.closet-outfit { position: relative; margin: 0 auto; }
+.closet-outfit { position: relative; margin: 0 auto; isolation: isolate; }
 .closet-op { position: absolute; filter: drop-shadow(0 0 0.6px rgba(70, 45, 20, 0.7)) drop-shadow(0 8px 7px rgba(60, 35, 10, 0.3)); }
 .closet-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; padding: 0; list-style: none; }
 .closet-chip-piece { display: inline-flex; align-items: center; gap: 5px; max-width: 150px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; text-transform: capitalize; }

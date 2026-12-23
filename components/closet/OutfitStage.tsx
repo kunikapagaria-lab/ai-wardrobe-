@@ -28,27 +28,34 @@ export function layoutOutfit(pieces: ClothingItem[]): Placed[] {
   const jewels = by("jewelry");
   const accessories = by("accessory");
 
+  // Outerwear next to a top or dress would hide it, so it hangs to the side at a distance
+  // and the worn pieces move over and shrink a little to make room. Alone, it stays centred.
+  const apart = !!outer && !!(top || full);
+  const bx = apart ? 38 : 0; // body block offset
+  const k = apart ? 0.76 : 1; // body block scale
+
   // Body block first (relative tops), then shift it as a whole so it stands on the floor / centres.
   const body: Placed[] = [];
-  if (full) body.push({ item: full, top: 0, h: 236, w: 170, x: 0, z: 10 });
-  if (top) body.push({ item: top, top: 0, h: 118, w: 150, x: 0, z: 12 });
-  if (bottom) body.push({ item: bottom, top: top ? 104 : 0, h: 156, w: 120, x: 0, z: 11 });
-  if (outer) body.push({ item: outer, top: -4, h: 150, w: 188, x: 0, z: 30 });
+  if (full) body.push({ item: full, top: 0, h: 236 * k, w: 170 * k, x: bx, z: 10 });
+  if (top) body.push({ item: top, top: 0, h: 118 * k, w: 150 * k, x: bx, z: 12 });
+  if (bottom) body.push({ item: bottom, top: top ? 104 * k : 0, h: 156 * k, w: 120 * k, x: bx, z: 11 });
+  if (outer && !apart) body.push({ item: outer, top: -4, h: 150, w: 188, x: 0, z: 30 });
 
   const bodyTop = body.length ? Math.min(...body.map((b) => b.top)) : 0;
   const bodyBottom = body.length ? Math.max(...body.map((b) => b.top + b.h)) : 0;
   const blockH = bodyBottom - bodyTop;
   const target = shoes ? FLOOR - 36 : FLOOR;
-  // Small blocks (a lone top) centre in the light cone; tall ones stand on the floor.
-  const shift = blockH < 200 ? (target + 14 - blockH) / 2 - bodyTop : target - bodyBottom;
+  // With shoes the body always stands on them; without, a small block (a lone top) centres in the light cone.
+  const shift = !shoes && blockH < 200 ? (target + 14 - blockH) / 2 - bodyTop : target - bodyBottom;
   body.forEach((b) => { b.top += shift; });
 
   const out: Placed[] = [...body];
-  if (shoes) out.push({ item: shoes, top: FLOOR - 42, h: 42, w: 120, x: 0, z: 14 });
+  if (outer && apart) out.push({ item: outer, top: body.length ? Math.min(...body.map((b) => b.top)) + 4 : 60, h: 128, w: 104, x: -72, z: 20 });
+  if (shoes) out.push({ item: shoes, top: FLOOR - 42, h: 42, w: 120 * k, x: bx, z: 14 });
   const torsoTop = body.length ? Math.min(...body.map((b) => b.top)) : 90;
-  if (bag) out.push({ item: bag, top: FLOOR - 120, h: 64, w: 70, x: 66, z: 20 });
-  accessories.forEach((a, i) => out.push({ item: a, top: FLOOR - 120 + i * 30, h: 46, w: 60, x: -68, z: 20 }));
-  jewels.forEach((j, i) => out.push({ item: j, top: torsoTop + 8 + i * 14, h: 46, w: 56, x: 0, z: 40 + i }));
+  if (bag) out.push({ item: bag, top: FLOOR - 120, h: 64, w: 70, x: apart ? 74 : 66, z: 20 });
+  accessories.forEach((a, i) => out.push({ item: a, top: FLOOR - 120 + (apart ? 56 : 0) + i * 30, h: 46, w: 60, x: apart ? 74 : -68, z: 20 }));
+  jewels.forEach((j, i) => out.push({ item: j, top: torsoTop + 8 + i * 14, h: 46, w: 56, x: bx, z: 40 + i }));
   return out;
 }
 
