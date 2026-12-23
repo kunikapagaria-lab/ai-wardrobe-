@@ -43,12 +43,23 @@ interface WardrobeState {
   removePlannedOutfit: (id: string) => Promise<void>;
 
   // Wishlist
-  saveToWishlist: (suggestion: ShoppingSuggestion) => Promise<void>;
+  /** Resolves false (and saves nothing) if an identical item is already saved or being saved. */
+  saveToWishlist: (suggestion: ShoppingSuggestion) => Promise<boolean>;
   removeFromWishlist: (id: string) => Promise<void>;
 
   // Canvas looks
-  saveCanvasLook: (items: CanvasLookItem[], name?: string) => Promise<void>;
+  /** Resolves false (and saves nothing) if an identical look is already saved or being saved. */
+  saveCanvasLook: (items: CanvasLookItem[], name?: string) => Promise<boolean>;
   removeCanvasLook: (id: string) => Promise<void>;
+}
+
+// Keys of saves currently in flight. A second identical call arriving before
+// the first one finishes (double-click, double effect run) can't see the first
+// result in state yet, so it is rejected here instead.
+const inFlight = new Set<string>();
+
+function lookKey(items: CanvasLookItem[]): string {
+  return items.map((i) => `${i.shopUrl}@${Math.round(i.x)},${Math.round(i.y)}`).sort().join("|");
 }
 
 async function callApi<T>(path: string, body: object): Promise<T> {
@@ -469,41 +480,59 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
   },
 
   saveToWishlist: async (suggestion) => {
-    const supabase = createClient();
-    const user = await getUserSafe(supabase);
-    if (!user) return;
-    const { data, error } = await supabase
-      .from("wishlist_items")
-      .insert({
-        user_id: user.id,
-        item_name: suggestion.item_name,
-        category: suggestion.category,
-        colors: suggestion.colors,
-        style: suggestion.style,
-        reasoning: suggestion.reasoning,
-        pairs_with_item_ids: suggestion.pairs_with.map((i) => i.id),
-        image: suggestion.image,
-        shop_url: suggestion.shop_url,
-      })
-      .select().single();
-    if (error) throw new Error(error.message);
-    set((s) => ({ wishlistItems: [data as WishlistItem, ...s.wishlistItems] }));
+    const key = `wish:${suggestion.item_name}|${suggestion.shop_url}`;
+    const exists = get().wishlistItems.some((w) => w.item_name === suggestion.item_name && w.shop_url === suggestion.shop_url);
+    if (exists || inFlight.has(key)) return false;
+    inFlight.add(key);
+    try {
+      const supabase = createClient();
+      const user = await getUserSafe(supabase);
+      if (!user) return false;
+      const { data, error } = await supabase
+        .from("wishlist_items")
+        .insert({
+          user_id: user.id,
+          item_name: suggestion.item_name,
+          category: suggestion.category,
+          colors: suggestion.colors,
+          style: suggestion.style,
+          reasoning: suggestion.reasoning,
+          pairs_with_item_ids: suggestion.pairs_with.map((i) => i.id),
+          image: suggestion.image,
+          shop_url: suggestion.shop_url,
+        })
+        .select().single();
+      if (error) throw new Error(error.message);
+      set((s) => ({ wishlistItems: [data as WishlistItem, ...s.wishlistItems] }));
+      return true;
+    } finally {
+      inFlight.delete(key);
+    }
   },
 
   saveCanvasLook: async (items, name) => {
-    const supabase = createClient();
-    const user = await getUserSafe(supabase);
-    if (!user) throw new Error("Please sign in to save looks");
-    const { data, error } = await supabase
-      .from("canvas_looks")
-      .insert({
-        user_id: user.id,
-        name: name ?? null,
-        items: items.map(({ id, x, y, image, shopUrl, title }) => ({ id, x, y, image, shopUrl, title })),
-      })
-      .select().single();
-    if (error) throw new Error(error.message);
-    set((s) => ({ canvasLooks: [data as CanvasLook, ...s.canvasLooks] }));
+    const key = `look:${lookKey(items)}`;
+    const exists = get().canvasLooks.some((l) => lookKey(l.items) === lookKey(items));
+    if (exists || inFlight.has(key)) return false;
+    inFlight.add(key);
+    try {
+      const supabase = createClient();
+      const user = await getUserSafe(supabase);
+      if (!user) throw new Error("Please sign in to save looks");
+      const { data, error } = await supabase
+        .from("canvas_looks")
+        .insert({
+          user_id: user.id,
+          name: name ?? null,
+          items: items.map(({ id, x, y, image, shopUrl, title }) => ({ id, x, y, image, shopUrl, title })),
+        })
+        .select().single();
+      if (error) throw new Error(error.message);
+      set((s) => ({ canvasLooks: [data as CanvasLook, ...s.canvasLooks] }));
+      return true;
+    } finally {
+      inFlight.delete(key);
+    }
   },
 
   removeCanvasLook: async (id) => {

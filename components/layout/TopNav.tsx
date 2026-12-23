@@ -28,12 +28,16 @@ export const LOGGED_IN_NAV = [
   { href: "/profile", label: "Profile", icon: User },
 ];
 
+// Guards against the effect below running twice at once (React dev double-mount,
+// fast remounts) and both runs saving the same stored look.
+let pendingLookInFlight = false;
+
 function usePendingLookAutoSave() {
   const saveCanvasLook = useWardrobeStore((s) => s.saveCanvasLook);
 
   useEffect(() => {
     const raw = localStorage.getItem(PENDING_LOOK_KEY);
-    if (!raw) return;
+    if (!raw || pendingLookInFlight) return;
 
     let items: CanvasItem[];
     try {
@@ -47,7 +51,9 @@ function usePendingLookAutoSave() {
       return;
     }
 
+    pendingLookInFlight = true;
     (async () => {
+      try {
       // A look saved while signed out waits here until a session actually
       // exists — only then do we consume it, so it survives the brief window
       // between the save click and the auto-login redirect completing. A
@@ -68,6 +74,9 @@ function usePendingLookAutoSave() {
         toast.success("Your canvas look was saved");
       } catch {
         toast.error("Couldn't save your canvas look");
+      }
+      } finally {
+        pendingLookInFlight = false;
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps

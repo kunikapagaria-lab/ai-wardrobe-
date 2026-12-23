@@ -107,9 +107,9 @@ export default function ShopPage() {
 
   const handleSave = async (suggestion: ShoppingSuggestion) => {
     try {
-      await saveToWishlist(suggestion);
+      const saved = await saveToWishlist(suggestion);
       setSavedIds((s) => new Set(s).add(suggestion.id));
-      toast.success("Saved to wishlist");
+      toast.success(saved ? "Saved to wishlist" : "Already in your wishlist");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't save");
     }
