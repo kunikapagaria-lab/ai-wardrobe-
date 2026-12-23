@@ -169,7 +169,8 @@ ${JSON.stringify(summary, null, 2)}
 Rules:
 - Each outfit needs at least a top/dress and bottom/shoes
 - Use only the provided item IDs
-- No duplicate items across outfits
+- Pieces MAY be reused across outfits — small wardrobes need it. Just don't repeat the exact same combination
+- If you can't make ${count} distinct outfits, return as many as you can; return at least 1 whenever a valid outfit exists
 - Return ONLY a JSON array: [{"item_ids": ["id1","id2","id3"], "reasoning": "why this works", "style_notes": "styling tip"}]`;
 
   const response = await chat({

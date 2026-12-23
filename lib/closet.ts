@@ -78,3 +78,32 @@ export function heuristicComplete(wardrobe: ClothingItem[], selected: ClothingIt
       : "Your outfit already has all the basics — try swapping a piece or adding an accessory.",
   };
 }
+
+/** Clean up an AI-suggested outfit so it obeys the podium's slot rules, in head-to-toe order. */
+export function normalizeOutfit(items: ClothingItem[]): ClothingItem[] {
+  return items.reduce<ClothingItem[]>((acc, item) => (acc.some((a) => a.id === item.id) ? acc : applySelection(acc, item)), [])
+    .sort((a, b) => podiumRank(a) - podiumRank(b));
+}
+
+/** Rule-based outfits from the closet itself — the runway's fallback when the AI stylist is unavailable. */
+export function quickLooks(wardrobe: ClothingItem[], count = 3): ClothingItem[][] {
+  const bySlot = (slot: Slot) => wardrobe.filter((i) => slotOf(i) === slot);
+  const tops = bySlot("top"), bottoms = bySlot("bottom"), shoes = bySlot("shoes"), fullbody = bySlot("fullbody"), outer = bySlot("outerwear");
+  const bases = [...fullbody, ...tops];
+  const looks: ClothingItem[][] = [];
+  const seen = new Set<string>();
+
+  for (let i = 0; i < bases.length * 2 && looks.length < count; i++) {
+    const base = bases[i % bases.length];
+    const outfit: ClothingItem[] = [base];
+    if (slotOf(base) === "top") {
+      if (bottoms.length === 0) continue;
+      outfit.push(bottoms[(i + Math.floor(i / bases.length)) % bottoms.length]);
+    }
+    if (shoes.length) outfit.push(shoes[i % shoes.length]);
+    if (outer.length && i % 2 === 1) outfit.push(outer[i % outer.length]);
+    const key = outfit.map((o) => o.id).sort().join("|");
+    if (outfit.length >= 2 && !seen.has(key)) { seen.add(key); looks.push(normalizeOutfit(outfit)); }
+  }
+  return looks;
+}

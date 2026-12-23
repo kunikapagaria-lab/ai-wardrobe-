@@ -481,3 +481,22 @@ body {
 .closet-frame:hover .closet-frame-mat { transform: translateY(-3px) rotate(-0.6deg); }
 .closet-frame-cell { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1.1; background: #FBF5EA; }
 .closet-frame-caption { display: block; margin-top: 8px; font-size: 11px; font-weight: 600; text-transform: capitalize; color: var(--text-secondary); }
+
+/* Runway: Style AI outfits as a row of mini podiums */
+.closet-runway { grid-column: 1 / -1; padding: 14px; border-radius: 20px; background: linear-gradient(to bottom, rgba(255,255,255,0.75), rgba(242,225,200,0.5)); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(80,50,20,0.14); }
+.closet-chip { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; }
+.closet-chip:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-dark); }
+.closet-chip:disabled { opacity: 0.5; cursor: wait; }
+.closet-chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.closet-chip-on, .closet-chip-on:hover:not(:disabled) { background: var(--primary); border-color: var(--primary); color: #fff; }
+.closet-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); }
+.closet-runway-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 8px; scrollbar-width: none; }
+.closet-runway-row::-webkit-scrollbar { display: none; }
+.closet-mini { flex: none; width: 178px; scroll-snap-align: start; padding: 10px; border-radius: 16px; background: #fff; border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(60,35,10,0.1); }
+.closet-mini-skeleton { height: 330px; }
+.closet-mini-stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 230px; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,244,214,0.95), rgba(251,245,234,0.6) 70%), #FBF5EA; }
+.closet-mini-pieces { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: -10px; mix-blend-mode: multiply; }
+.closet-mini-piece { position: relative; display: block; width: 96px; }
+.closet-mini-disc { width: 130px; height: 28px; border-radius: 50%; margin-bottom: 10px; background: radial-gradient(ellipse at 50% 30%, #F6E8CF, #C9A97F 70%, #A07848); box-shadow: 0 6px 0 #8F5A32, 0 12px 12px rgba(60,35,10,0.3); }
+.closet-mini-why { margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

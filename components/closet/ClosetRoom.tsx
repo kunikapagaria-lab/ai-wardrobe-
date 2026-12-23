@@ -13,6 +13,7 @@ import { Podium, type StyleNote } from "./Podium";
 import { Shelf, type ShelfSection } from "./Shelf";
 import { SwatchBar } from "./SwatchBar";
 import { LooksWall } from "./LooksWall";
+import { Runway } from "./Runway";
 import type { ClothingItem } from "@/types";
 
 const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
@@ -157,6 +158,7 @@ export function ClosetRoom() {
             onSave={handleSave}
           />
           <Rail title="Bottoms" items={bottoms} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a bottom" side="right" flat={flat} isDimmed={isDimmed} />
+          <Runway items={items} onBring={(pcs) => { setNote(null); setSelected(pcs); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
           <Shelf sections={shelfSections} selectedIds={selectedIds} onToggle={toggle} isDimmed={isDimmed} />
           <LooksWall outfits={savedOutfits} items={items} onPlace={(pcs) => { setNote(null); setSelected(pcs); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
         </div>
