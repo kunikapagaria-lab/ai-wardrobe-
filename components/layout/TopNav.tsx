@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Home, Shirt, Sparkles, CalendarDays, User, Palette, ShoppingBag, Layers, LogIn, ChevronDown } from "lucide-react";
+import { Home, Shirt, Sparkles, CalendarDays, User, Palette, ShoppingBag, Layers, LogIn, ChevronDown, DoorOpen, ChartNoAxesColumn } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
@@ -23,8 +23,10 @@ const LOGGED_OUT_NAV: NavItem[] = [HOME_NAV, { href: "/login", label: "Live demo
 export const LOGGED_IN_NAV: NavItem[] = [
   HOME_NAV,
   { href: "/wardrobe", label: "Wardrobe", icon: Shirt },
+  { href: "/closet", label: "Closet", icon: DoorOpen },
   { href: "/try-on", label: "Try-On", icon: Sparkles, secondary: true },
   { href: "/outfits", label: "Style AI", icon: Sparkles },
+  { href: "/insights", label: "Insights", icon: ChartNoAxesColumn, secondary: true },
   { href: "/palette", label: "Palette", icon: Palette, secondary: true },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
   { href: "/canvas", label: "Canvas", icon: Layers },

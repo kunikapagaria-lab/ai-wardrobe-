@@ -23,14 +23,14 @@ const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
   { key: "accessories", label: "Accessories", categories: ["accessory", "other"] },
 ];
 
-export function ClosetRoom() {
+export function ClosetRoom({ initialColor = null }: { initialColor?: string | null }) {
   const { items, loading, fetchAll, saveOutfit, planOutfit, plannedOutfits, savedOutfits } = useWardrobeStore();
   const [selected, setSelected] = useState<ClothingItem[]>([]);
   const [flat, setFlat] = useState(false);
   const [saving, setSaving] = useState(false);
   const [styling, setStyling] = useState(false);
   const [note, setNote] = useState<StyleNote | null>(null);
-  const [colorFilter, setColorFilter] = useState<string | null>(null);
+  const [colorFilter, setColorFilter] = useState<string | null>(initialColor);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 

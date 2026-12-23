@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/supabase/server";
 import { TopNav } from "@/components/layout/TopNav";
 import { Footer } from "@/components/layout/Footer";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
 
 export default async function ShellLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -8,8 +9,10 @@ export default async function ShellLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen" style={{ background: "var(--background)" }}>
       <TopNav isLoggedIn={!!user} />
-      <main>{children}</main>
+      {/* Logged-in phones get a bottom tab bar, so leave room for it. */}
+      <main className={user ? "pb-20 md:pb-0" : undefined}>{children}</main>
       <Footer />
+      {user && <MobileTabBar />}
     </div>
   );
 }
