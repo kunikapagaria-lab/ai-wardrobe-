@@ -30,7 +30,8 @@ const TITLES: Record<Cabinet, { title: string; empty: string }> = {
 };
 // The strip, left to right. The podium sits between index pos+1 and pos+2.
 const ORDER: Cabinet[] = ["outerwear", "dress", "top", "bottom", "shoes", "acc"];
-const MAX_POS = ORDER.length - 4;
+const N = ORDER.length;
+const wrap = (i: number) => ((i % N) + N) % N; // the strip is a loop
 const START_POS = 1;          // Dresses, Tops | Bottoms, Shoes
 const SWIPE_PX = 60;
 
@@ -105,15 +106,11 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
 
   const slide = (dir: -1 | 1) => {
     setFocus(null);
-    setPos((p) => Math.max(0, Math.min(MAX_POS, p + dir)));
+    setPos((p) => wrap(p + dir));
   };
 
-  // A cabinet peeking from the edge slides in; if the strip can't go any further (the first and
-  // last cabinets), open it right where it is instead.
-  const bring = (dir: -1 | 1, key: Cabinet) => {
-    if (Math.max(0, Math.min(MAX_POS, pos + dir)) === pos) setFocus(key);
-    else slide(dir);
-  };
+  // A cabinet peeking from the edge slides in towards the middle.
+  const bring = (dir: -1 | 1) => slide(dir);
 
   // Swipe / drag the strip sideways. Vertical movement is left to the page (touch-action: pan-y).
   const onPointerDown = (e: React.PointerEvent) => {
@@ -171,7 +168,7 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
 
   const renderCabinet = (key: Cabinet, idx: number) => {
     const list = groups.get(key)!;
-    const rel = idx - pos;
+    const rel = wrap(idx - pos + 1) - 1; // -1 (just off the left) … 4 (just off the right)
     const slot = slotFor(rel);
     const side = slot.side;
     const open = focus === key;
@@ -198,10 +195,10 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
         role="group"
         aria-label={`${title} cabinet, ${list.length} pieces`}
         aria-hidden={!slot.visible}
-        onClick={() => { if (!open && !slot.near && slot.visible) bring(side === -1 ? -1 : 1, key); }}
+        onClick={() => { if (!open && !slot.near && slot.visible) bring(side === -1 ? -1 : 1); }}
       >
         <div className="cab-wall" aria-hidden="true" />
-        <button type="button" className="cab-title" tabIndex={slot.visible ? 0 : -1} onClick={(e) => { e.stopPropagation(); if (!slot.near && !open) bring(side === -1 ? -1 : 1, key); else setFocus(open ? null : key); }} aria-expanded={open} aria-label={slot.near || open ? `${open ? "Close" : "Open"} the ${title} cabinet` : `Bring the ${title} cabinet forward`}>
+        <button type="button" className="cab-title" tabIndex={slot.visible ? 0 : -1} onClick={(e) => { e.stopPropagation(); if (!slot.near && !open) bring(side === -1 ? -1 : 1); else setFocus(open ? null : key); }} aria-expanded={open} aria-label={slot.near || open ? `${open ? "Close" : "Open"} the ${title} cabinet` : `Bring the ${title} cabinet forward`}>
           {title}<small>{list.length} piece{list.length === 1 ? "" : "s"}</small>
         </button>
         <div className="cab-rail" aria-hidden="true" />
@@ -244,8 +241,8 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
   };
 
   const sceneW = width / unit;
-  const hereLeft = ORDER[pos - 1] ? TITLES[ORDER[pos - 1]].title : "";
-  const hereRight = ORDER[pos + 4] ? TITLES[ORDER[pos + 4]].title : "";
+  const hereLeft = TITLES[ORDER[wrap(pos - 1)]].title;
+  const hereRight = TITLES[ORDER[wrap(pos + 4)]].title;
 
   return (
     <section
@@ -282,11 +279,11 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
       </div>
 
       {/* one strip: swipe, drag or use these to bring more cabinets round */}
-      <button type="button" onClick={() => slide(-1)} disabled={pos <= 0} aria-label={`Slide the cabinets right${hereLeft ? `: ${hereLeft} comes into view` : ""}`} className="cab-arrow cab-arrow-l"><ChevronLeft className="w-5 h-5" /></button>
-      <button type="button" onClick={() => slide(1)} disabled={pos >= MAX_POS} aria-label={`Slide the cabinets left${hereRight ? `: ${hereRight} comes into view` : ""}`} className="cab-arrow cab-arrow-r"><ChevronRight className="w-5 h-5" /></button>
+      <button type="button" onClick={() => slide(-1)} aria-label={`Slide the cabinets right${hereLeft ? `: ${hereLeft} comes into view` : ""}`} className="cab-arrow cab-arrow-l"><ChevronLeft className="w-5 h-5" /></button>
+      <button type="button" onClick={() => slide(1)} aria-label={`Slide the cabinets left${hereRight ? `: ${hereRight} comes into view` : ""}`} className="cab-arrow cab-arrow-r"><ChevronRight className="w-5 h-5" /></button>
       <div className="cab-dots" role="group" aria-label="Cabinet pages">
-        {Array.from({ length: MAX_POS + 1 }, (_, i) => (
-          <button key={i} type="button" onClick={() => { setFocus(null); setPos(i); }} aria-label={`Show ${TITLES[ORDER[i]].title} to ${TITLES[ORDER[i + 3]].title}`} aria-current={pos === i} className={`cab-dot ${pos === i ? "cab-dot-on" : ""}`} />
+        {Array.from({ length: N }, (_, i) => (
+          <button key={i} type="button" onClick={() => { setFocus(null); setPos(i); }} aria-label={`Show ${TITLES[ORDER[i]].title} to ${TITLES[ORDER[wrap(i + 3)]].title}`} aria-current={pos === i} className={`cab-dot ${pos === i ? "cab-dot-on" : ""}`} />
         ))}
       </div>
       <button type="button" className={`closet-action cab-back ${focus ? "cab-back-on" : ""}`} onClick={() => setFocus(null)} tabIndex={focus ? 0 : -1}>← Back to the room</button>
