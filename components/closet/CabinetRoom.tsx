@@ -140,21 +140,28 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    let acc = 0, lastAt = 0, lockUntil = 0;
+    let acc = 0, lastAt = 0, lastMag = 0, lockedAt = 0, locked = false;
     const onWheelNative = (e: WheelEvent) => {
       const dx = e.shiftKey && e.deltaX === 0 ? e.deltaY : e.deltaX;
-      if (latest.current.focus || Math.abs(dx) <= Math.abs(e.deltaY) && !e.shiftKey) return; // vertical scrolling stays with the page
+      // Mostly-sideways movement counts (a finger swipe is never perfectly level); clearly vertical scrolling stays with the page.
+      if (latest.current.focus || (!e.shiftKey && Math.abs(dx) < Math.abs(e.deltaY) * 0.6)) return;
       if (Math.abs(dx) < 1) return;
       e.preventDefault();
       const now = performance.now();
-      if (now < lockUntil) { lockUntil = now + 220; return; } // still the same swipe's momentum
-      if (now - lastAt > 160) acc = 0;
+      const mag = Math.abs(dx);
+      if (now - lastAt > 90) { locked = false; acc = 0; } // a pause means a new swipe
       lastAt = now;
+      if (locked) {
+        // The tail of the last swipe keeps decaying; a fresh push (rising speed) or a long lock ends it.
+        if (mag > lastMag * 1.5 + 6 || now - lockedAt > 700) { locked = false; acc = 0; }
+        else { lastMag = mag; return; }
+      }
+      lastMag = mag;
+      if (acc !== 0 && Math.sign(dx) !== Math.sign(acc)) acc = 0;
       acc += dx;
-      if (Math.abs(acc) > 70) {
+      if (Math.abs(acc) > 40) {
         latest.current.slide(acc > 0 ? 1 : -1);
-        acc = 0;
-        lockUntil = now + 450;
+        acc = 0; locked = true; lockedAt = now;
       }
     };
     el.addEventListener("wheel", onWheelNative, { passive: false });

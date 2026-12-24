@@ -549,7 +549,7 @@ body {
 
 .cab-panel { position: absolute; width: 290px; height: var(--h); left: -145px; top: calc(var(--h) / -2);
   transform: translate3d(var(--x), var(--y), var(--z)) rotateY(var(--ry)) scale(var(--s, 1));
-  transition: transform 0.85s cubic-bezier(0.22, 0.8, 0.2, 1), height 0.85s cubic-bezier(0.22, 0.8, 0.2, 1), top 0.85s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.6s, visibility 0s linear 0s; }
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.2, 1), height 0.6s cubic-bezier(0.22, 0.8, 0.2, 1), top 0.6s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.45s, visibility 0s linear 0s; }
 .cab-peek { cursor: pointer; }
 .cab-wall { position: absolute; inset: 0; border-radius: 18px; background: linear-gradient(to bottom, #FBF3E2, #EBD8B7); border: 1px solid #DDC59C; box-shadow: 0 26px 40px rgba(80,50,20,0.28), inset 0 1px 0 rgba(255,255,255,0.85); transition: box-shadow 0.3s; }
 .cab-panel:not(.cab-open):hover .cab-wall { box-shadow: 0 30px 46px rgba(80,50,20,0.34), 0 0 0 2px rgba(143,90,50,0.35), inset 0 1px 0 rgba(255,255,255,0.85); }
