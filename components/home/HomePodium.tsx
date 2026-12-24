@@ -4,30 +4,13 @@ import { useReducedMotion } from "framer-motion";
 import { Hand } from "lucide-react";
 import { OutfitStage } from "@/components/closet/OutfitStage";
 import { podiumRank } from "@/lib/closet";
-import type { ClothingCategory, ClothingItem } from "@/types";
-
-// A live taste of the closet's podium, using a few demo garments shipped with the site.
-const piece = (file: string, name: string, category: ClothingCategory): ClothingItem => ({
-  id: file, user_id: "", photo_url: `/home/${file}.png`, thumbnail_url: `/home/${file}.png`, name,
-  tags: { category, colors: [], style: [], occasion: [], season: [], confidence: 1 },
-  is_favorite: false, wear_count: 0, created_at: "", updated_at: "",
-});
+import { piece } from "./home-pieces";
 
 const P = {
-  blazer: piece("black-blazer", "Black Blazer", "outerwear"),
-  trousers: piece("black-trousers", "Black Trousers", "bottom"),
-  blouse: piece("emerald-blouse", "Emerald Blouse", "top"),
-  sneakers: piece("white-sneakers", "White Sneakers", "shoes"),
-  necklace: piece("gold-necklace", "Gold Necklace", "necklace"),
-  tee: piece("striped-tshirt", "Striped T-Shirt", "top"),
-  jeans: piece("blue-jeans", "Blue Jeans", "bottom"),
-  jacket: piece("denim-jacket", "Denim Jacket", "outerwear"),
-  bag: piece("brown-handbag", "Brown Handbag", "bag"),
-  knit: piece("pink-knit-top", "Pink Knit Top", "top"),
-  skirt: piece("beige-pleated-skirt", "Beige Pleated Skirt", "bottom"),
-  trench: piece("beige-trench-coat", "Beige Trench", "outerwear"),
-  boots: piece("black-ankle-boots", "Black Ankle Boots", "shoes"),
-  dress: piece("red-midi-dress", "Red Midi Dress", "dress"),
+  blazer: piece("black-blazer"), trousers: piece("black-trousers"), blouse: piece("emerald-blouse"), sneakers: piece("white-sneakers"),
+  necklace: piece("gold-necklace"), tee: piece("striped-tshirt"), jeans: piece("blue-jeans"), jacket: piece("denim-jacket"),
+  bag: piece("brown-handbag"), knit: piece("pink-knit-top"), skirt: piece("beige-pleated-skirt"), trench: piece("beige-trench-coat"),
+  boots: piece("black-ankle-boots"), dress: piece("red-midi-dress"),
 };
 
 const LOOKS = [

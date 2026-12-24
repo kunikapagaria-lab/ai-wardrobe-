@@ -21,81 +21,55 @@ import {
 } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { HomePodium } from "./HomePodium";
+import { HOME_PIECES, piece } from "./home-pieces";
+import { OutfitStage } from "@/components/closet/OutfitStage";
+import { podiumRank } from "@/lib/closet";
 
-// Types
-interface MockItem {
-  id: string;
-  name: string;
-  category: "top" | "bottom" | "outerwear" | "shoes";
-  color: string;
-  colorName: string;
-  style: string;
-  image: string;
-}
-
-// Mock Database — illustrative demo data for the marketing sections below.
-// Photos are real product images (curated once via product search), not
-// generic icons, so the Lookbook/Planner previews below look like actual
-// garments rather than placeholder swatches.
-const MOCK_ITEMS: MockItem[] = [
-  { id: "t1", name: "Sage Tee", category: "top", color: "#5F6F52", colorName: "Sage", style: "Casual", image: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQtjRIq_QCdxZyp4kDtQrc2gGyPvjTmA3VedSYKbR5rpfsg2vP3kwe2FyGME8-qmH6YHSpfEBZ5xKoRxhB5YL9yHRXTv751mdyd5fFOst_Kc8fetZd8dmRwWEM" },
-  { id: "t2", name: "Cream Knit Sweater", category: "top", color: "#E8E0C8", colorName: "Cream", style: "Cozy", image: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTgMIG_YGLGVPJxhcRGysJQV7i8B2zY1hEsSqz7-EFKypvPmxF6vVeRSkMvKxfkwijRx3G7KdpqR8lkvy8f0gZV3IfyUjoNKuDO0WWxTbjhMtnVf_RGJh0HfA" },
-  { id: "t3", name: "Charcoal Button-up", category: "top", color: "#2C2C2A", colorName: "Charcoal", style: "Smart", image: "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTOQ-OJGySJg1rRlzg80aKZcyi3FPYgQiTuWR263wDykIhGevDZRrvEEgzJXp8nMRyZSQBmbUKA" },
-
-  { id: "b1", name: "Sand Chinos", category: "bottom", color: "#8A8880", colorName: "Sand", style: "Smart Casual", image: "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRt_ryK8mx5is_O3RpJsYvv-4IHFYOK-bXqqZcZFOOR3sfaebYe9MwOcHH6sBVwqEk0X7bYlV-IIboCaH3Qjyb2PKbr9iPT0CkG-q6OtYmSmFwB0gTIc1qgBw" },
-  { id: "b2", name: "Olive Cargo Pants", category: "bottom", color: "#5F6F52", colorName: "Olive", style: "Casual", image: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRrm2NN2SwErKkSPmuLDzj1tnq55wzd_uQOdIrzDSnyseIv0Y936PXqM1NnPRlvwbmoQ7POWob8i3klYN5K8ameVrxpl9_AgcGqXsGkITE" },
-  { id: "b3", name: "Dark Denim Jeans", category: "bottom", color: "#2C2C2A", colorName: "Dark Denim", style: "Classic", image: "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTVLBHnjVOYKpHyjFYVIhOb0xOTWYST04XT1POfASPLEY579J9Ikuud5KNvPcdVGO8PGvjI-Te2CcETQLpGhLdTmdyTg6wiY9Ups46c01br4Ic8duZZ2HHcJg" },
-
-  { id: "o1", name: "Terracotta Chore Jacket", category: "outerwear", color: "#C97B4A", colorName: "Terracotta", style: "Workwear", image: "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQSKadndfMrxzbuDaldrXzsopq67dnf40ACyy-Po0a90Ck80Ck" },
-  { id: "o2", name: "Sage Trench Coat", category: "outerwear", color: "#5F6F52", colorName: "Sage", style: "Elegant", image: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQA-C7HytX_HtTBXVV0pSRhgdoc0K2TbpRKmGLTYit9Lh_qPtUfV6wPMshPvWD4lUKxn8dLW563" },
-  { id: "o3", name: "Crimson Bomber", category: "outerwear", color: "#B85C6B", colorName: "Crimson", style: "Sporty", image: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRpwNGSM8MApVPxagQK5VJrKQWyczd0jh4eKilmm6AGB17KXDrwNqQqTq1MxOYLCBoRJRdIqIw1Iw" },
-
-  { id: "s1", name: "Minimalist Sneakers", category: "shoes", color: "#D3D1C7", colorName: "Off-White", style: "Minimalist", image: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRdXJ-KKz4KfK_D9GSd_1hV3AX1fG0JKw5YHP0t-a5aEqnE4_lT6ThTjGWDYXzga7yYr9YSeJU8mVgir3d1jBs92NHbgqhfprT32npP2n2j" },
-  { id: "s2", name: "Leather Chelsea Boots", category: "shoes", color: "#C97B4A", colorName: "Tan Leather", style: "Classic", image: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRrbQWCjz8r8FNzG3bJUEG7-H9cQa7FEPyZBxHvPF-4qlo6rq72f5nD4QSelsVG7pkNjGrtimq9teI9OzoCKGro0jM524FBkmJrwMRimD-vK1brNbf4CCTqDQ" },
-  { id: "s3", name: "Black Derbies", category: "shoes", color: "#2C2C2A", colorName: "Black", style: "Formal", image: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcT7hcWYv0I0xuv4evECtTmfftt0Z-MO7hdkoUVqgIsbbiQw5B57f1VxDZT05yq9Sv4xhTcfkxU" },
-];
+// The previews below use the same demo garments as the hero podium.
+const ALL = HOME_PIECES;
+const pcs = (...files: string[]) => files.map(piece);
 
 const OCCASIONS = [
   {
     id: "office",
     label: "🏢 Smart Office",
     desc: "Polished and professional, yet comfortable enough for a long day.",
-    why: "Monochromatic base layer paired with a structured blazer/trench, finished with formal footwear.",
-    items: ["t3", "b1", "o2", "s3"],
+    why: "A black blazer hangs beside an emerald blouse and black trousers, finished with clean white sneakers and a gold chain.",
+    items: ["black-blazer", "emerald-blouse", "black-trousers", "white-sneakers", "gold-necklace"],
     score: 96,
   },
   {
     id: "date",
     label: "☕ Casual Date",
     desc: "Effortlessly stylish, warm, and inviting tones.",
-    why: "Earth tone palette blending sage and terracotta for a cozy, smart-casual aesthetic.",
-    items: ["t2", "b3", "o1", "s2"],
+    why: "Soft pink knit with a beige pleated skirt and trench — a warm, neutral palette that lets the colour pop.",
+    items: ["beige-trench-coat", "pink-knit-top", "beige-pleated-skirt", "black-ankle-boots"],
     score: 92,
   },
   {
     id: "weekend",
     label: "🛹 Weekend Chill",
-    desc: "Relaxed streetwear built for maximum comfort and utility.",
-    items: ["t1", "b2", "o3", "s1"],
-    why: "Loose silhouette with cargo elements, light sage top, and minimalist sneakers.",
+    desc: "Relaxed and easy, built for maximum comfort.",
+    items: ["denim-jacket", "striped-tshirt", "blue-jeans", "white-sneakers", "brown-handbag"],
+    why: "Stripes under a denim jacket with blue jeans, a tan bag and sneakers: easy, familiar and comfortable.",
     score: 89,
   },
   {
     id: "dinner",
     label: "🥂 Gallery Dinner",
     desc: "A sleek, contemporary, and dramatic look for evening events.",
-    why: "A dark charcoal button-up matched with dark denim, contrasted with clean minimalist sneakers.",
-    items: ["t3", "b3", "o1", "s1"],
+    why: "One bold red midi dress, grounded with black boots and a single gold necklace.",
+    items: ["red-midi-dress", "black-ankle-boots", "gold-necklace"],
     score: 95,
   },
 ];
 
 const CALENDAR_DAYS = [
-  { day: "Mon", weather: Sun, temp: "24°C", occasion: "Weekly Sync", outfit: ["t3", "b1", "s3"] },
-  { day: "Tue", weather: CloudRain, temp: "16°C", occasion: "Client Lunch", outfit: ["t2", "b3", "o2", "s2"] },
-  { day: "Wed", weather: Wind, temp: "18°C", occasion: "Coffee Run", outfit: ["t1", "b2", "s1"] },
-  { day: "Thu", weather: Sun, temp: "22°C", occasion: "Focus Day", outfit: ["t2", "b1", "s1"] },
-  { day: "Fri", weather: CloudRain, temp: "15°C", occasion: "Date Night", outfit: ["t3", "b3", "o1", "s2"] },
+  { day: "Mon", weather: Sun, temp: "24°C", occasion: "Weekly Sync", outfit: ["black-blazer", "emerald-blouse", "black-trousers", "white-sneakers"] },
+  { day: "Tue", weather: CloudRain, temp: "16°C", occasion: "Client Lunch", outfit: ["beige-trench-coat", "pink-knit-top", "beige-pleated-skirt", "black-ankle-boots"] },
+  { day: "Wed", weather: Wind, temp: "18°C", occasion: "Coffee Run", outfit: ["denim-jacket", "striped-tshirt", "blue-jeans", "white-sneakers"] },
+  { day: "Thu", weather: Sun, temp: "22°C", occasion: "Focus Day", outfit: ["pink-knit-top", "cream-wide-leg-pants", "white-sneakers"] },
+  { day: "Fri", weather: CloudRain, temp: "15°C", occasion: "Date Night", outfit: ["red-midi-dress", "black-ankle-boots", "gold-necklace"] },
 ];
 
 const STEPS = [
@@ -117,14 +91,14 @@ const FEATURES = [
   { icon: CalendarDays, title: "Outfit planner", desc: "Plan looks ahead on a calendar and see exactly how each outfit is layered." },
 ];
 
-const SWATCHES = [
-  { color: "#2C2C2A", name: "Charcoal/Black", percentage: "35%" },
-  { color: "#8A8880", name: "Sand/Grey", percentage: "20%" },
-  { color: "#D3D1C7", name: "Off-White", percentage: "15%" },
-  { color: "#5F6F52", name: "Sage/Olive", percentage: "15%" },
-  { color: "#C97B4A", name: "Terracotta", percentage: "10%" },
-  { color: "#B85C6B", name: "Crimson", percentage: "5%" },
-];
+// The colour story is worked out from the pieces themselves.
+const SWATCHES = (() => {
+  const m = new Map<string, { color: string; name: string; n: number }>();
+  ALL.forEach((p) => { const e = m.get(p.hex) ?? { color: p.hex, name: p.colorName, n: 0 }; e.n++; m.set(p.hex, e); });
+  return [...m.values()].sort((a, b) => b.n - a.n).map((e) => ({ color: e.color, name: e.name, percentage: `${Math.round((e.n / ALL.length) * 100)}%` }));
+})();
+
+const sortedItems = (files: string[]) => pcs(...files).sort((a, b) => podiumRank(a) - podiumRank(b));
 
 export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   // Lookbook State
@@ -134,8 +108,8 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   const [selectedColorFilter, setSelectedColorFilter] = useState<string | null>(null);
 
   const filteredItemsByColor = selectedColorFilter
-    ? MOCK_ITEMS.filter((i) => i.color === selectedColorFilter)
-    : MOCK_ITEMS;
+    ? ALL.filter((i) => i.hex === selectedColorFilter)
+    : ALL;
 
   // Real account data — only fetched/shown once signed in, so this reflects
   // whatever the user has actually saved (wardrobe items, wishlist looks).
@@ -303,34 +277,21 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                 </div>
               </div>
 
-              {/* Items in the look — real flat-lay photos, hanging */}
-              <div className="grid grid-cols-2 gap-4 pt-3">
-                {activeOccasion.items.map((itemId) => {
-                  const item = MOCK_ITEMS.find((i) => i.id === itemId);
-                  if (!item) return null;
-                  return (
-                    <div
-                      key={item.id}
-                      className="rounded-2xl overflow-hidden relative"
-                      style={{ background: "#FFFFFF", border: "1px solid #E8DAC0" }}
-                    >
-                      <span
-                        className="absolute top-2 right-2 z-10 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
-                        style={{ color: "var(--w-card-text-muted)", background: "#F5F0E8" }}
-                      >
-                        {item.category}
-                      </span>
-                      <div className="h-24 flex items-center justify-center p-2">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- external product-photo CDN */}
-                        <img src={item.image} alt={item.name} className="max-w-full max-h-full object-contain" />
-                      </div>
-                      <div className="px-3 pb-2.5 pt-1">
-                        <p className="text-xs font-bold line-clamp-1" style={{ color: "var(--w-card-text)" }}>{item.name}</p>
-                        <p className="text-[10px] mt-0.5" style={{ color: "var(--w-card-text-muted)" }}>{item.style}</p>
-                      </div>
-                    </div>
-                  );
-                })}
+              {/* The look, worn on a podium */}
+              <div className="home-podium home-podium-sm">
+                <div className="closet-stage-box">
+                  <div className="closet-spotlight" aria-hidden="true" />
+                  <div className="closet-podium-disc" aria-hidden="true" />
+                  <div className="closet-podium-shadow" aria-hidden="true" />
+                  <div className="closet-display">
+                    <OutfitStage pieces={sortedItems(activeOccasion.items)} animate />
+                  </div>
+                </div>
+                <ul className="flex flex-wrap justify-center gap-1.5 mt-2">
+                  {activeOccasion.items.map((id) => (
+                    <li key={id} className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: "#F0E2CC", color: "var(--w-card-text-muted)" }}>{ALL.find((p) => p.file === id)?.name}</li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
@@ -401,12 +362,12 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {filteredItemsByColor.map((item) => (
                     <div
-                      key={item.id}
+                      key={item.file}
                       className="p-3.5 rounded-xl flex items-center justify-between"
                       style={{ background: "#F0E2CC" }}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full border shadow-sm flex-shrink-0" style={{ background: item.color }} />
+                        <span className="w-3 h-3 rounded-full border shadow-sm flex-shrink-0" style={{ background: item.hex }} />
                         <span className="text-xs font-bold truncate max-w-[100px]" style={{ color: "var(--w-card-text)" }}>{item.name}</span>
                       </div>
                       <span className="text-[9px] font-semibold capitalize" style={{ color: "var(--w-card-text-muted)" }}>{item.category}</span>
@@ -449,22 +410,9 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                   {cd.occasion}
                 </div>
 
-                {/* Outfit preview — mini flat-lay */}
-                <div className="grid grid-cols-2 gap-1 mb-3">
-                  {cd.outfit.map((id) => {
-                    const item = MOCK_ITEMS.find((i) => i.id === id);
-                    if (!item) return null;
-                    return (
-                      <div
-                        key={item.id}
-                        className="rounded-lg flex items-center justify-center p-1"
-                        style={{ background: "#FFFFFF", border: "1px solid #E8DAC0", aspectRatio: "1/1" }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element -- external product-photo CDN */}
-                        <img src={item.image} alt={item.name} className="max-w-full max-h-full object-contain" />
-                      </div>
-                    );
-                  })}
+                {/* Outfit preview — the look on a mini podium */}
+                <div className="flex justify-center">
+                  <OutfitStage pieces={sortedItems(cd.outfit)} scale={0.5} />
                 </div>
               </div>
             ))}
