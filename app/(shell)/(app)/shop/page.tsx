@@ -152,19 +152,19 @@ export default function ShopPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--text)" }}>Shop</h1>
+        <h1 className="font-display text-3xl tracking-tight" style={{ color: "var(--text)" }}>Shop</h1>
         <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>What to buy next, based on your style</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 p-1 rounded-xl mb-6 w-fit" style={{ background: "var(--border)" }}>
+      <div className="flex gap-6 mb-6 border-b" style={{ borderColor: "var(--border)" }}>
         {(["suggestions", "saved"] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={cn(
-              "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-              tab === t ? "bg-white shadow-sm text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
+              "py-2 -mb-px text-xs uppercase tracking-[0.18em] border-b transition-colors",
+              tab === t ? "border-[var(--text)] text-[var(--text)]" : "border-transparent text-[var(--text-muted)] hover:text-[var(--text)]"
             )}
           >
             {t === "suggestions" ? "Suggestions" : `Saved (${wishlistItems.length})`}

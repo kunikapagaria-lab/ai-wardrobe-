@@ -60,7 +60,7 @@ export function VirtualTryOnStudio() {
               <img src={activeBodyPhoto} alt="Body scan" className="w-full h-full object-cover" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 flex items-center gap-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text)] flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" /> Body Scan Loaded
               </p>
               <h3 className="font-bold text-sm" style={{ color: "var(--text)" }}>Ready for Virtual Try-On</h3>
@@ -195,22 +195,22 @@ export function VirtualTryOnStudio() {
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-bold text-base flex items-center gap-2" style={{ color: "var(--text)" }}>
-                  <Sparkles className="w-4 h-4 text-emerald-500" /> Interactive Try-On Canvas
+                  <Sparkles className="w-4 h-4" /> Interactive Try-On Canvas
                 </h2>
                 {latestRenderUrl && (
-                  <span className="text-[10px] font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full border border-emerald-200">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider bg-white text-[var(--text)] px-2.5 py-1 border">
                     Live Render
                   </span>
                 )}
               </div>
 
               {/* Render Window / Before-After Slider */}
-              <div className="relative rounded-2xl overflow-hidden border bg-gray-900 h-[480px] flex items-center justify-center select-none" style={{ borderColor: "var(--border)" }}>
+              <div className="relative rounded-2xl overflow-hidden border bg-[#EFEDE7] h-[480px] flex items-center justify-center select-none" style={{ borderColor: "var(--border)" }}>
                 {isProcessing ? (
-                  <div className="text-center text-white space-y-3 p-6">
+                  <div className="text-center text-[var(--text)] space-y-3 p-6">
                     <Loader2 className="w-10 h-10 animate-spin mx-auto text-primary" />
                     <p className="font-semibold text-sm">Generating AI Neural Virtual Try-On…</p>
-                    <p className="text-xs text-gray-300 max-w-xs mx-auto">
+                    <p className="text-xs text-[var(--text-secondary)] max-w-xs mx-auto">
                       Running IDM-VTON Diffusion model: Isolating garment background and photorealistically draping fabric onto body scan posture (~15–30s).
                     </p>
                   </div>
@@ -258,18 +258,18 @@ export function VirtualTryOnStudio() {
                     </div>
                   </div>
                 ) : activeBodyPhoto ? (
-                  <div className="text-center text-gray-400 space-y-2 p-6">
-                    <ImageIcon className="w-12 h-12 mx-auto text-gray-600" />
-                    <p className="font-semibold text-sm text-gray-300">Select a garment & click Generate Try-On</p>
-                    <p className="text-xs text-gray-500 max-w-xs mx-auto">
+                  <div className="text-center text-[var(--text-muted)] space-y-2 p-6">
+                    <ImageIcon className="w-12 h-12 mx-auto text-[var(--text-muted)]" />
+                    <p className="font-semibold text-sm text-[var(--text)]">Select a garment & click Generate Try-On</p>
+                    <p className="text-xs text-[var(--text-muted)] max-w-xs mx-auto">
                       Your full-body scan is ready. Pick any piece from your wardrobe to see it styled on you.
                     </p>
                   </div>
                 ) : (
-                  <div className="text-center text-gray-400 space-y-2 p-6">
-                    <User className="w-12 h-12 mx-auto text-gray-600" />
-                    <p className="font-semibold text-sm text-gray-300">Upload your Body Scan first</p>
-                    <p className="text-xs text-gray-500 max-w-xs mx-auto">
+                  <div className="text-center text-[var(--text-muted)] space-y-2 p-6">
+                    <User className="w-12 h-12 mx-auto text-[var(--text-muted)]" />
+                    <p className="font-semibold text-sm text-[var(--text)]">Upload your Body Scan first</p>
+                    <p className="text-xs text-[var(--text-muted)] max-w-xs mx-auto">
                       Upload a full-length photo above to unlock real-time virtual try-ons.
                     </p>
                   </div>

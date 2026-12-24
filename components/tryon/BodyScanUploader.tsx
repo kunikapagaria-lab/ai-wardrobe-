@@ -200,13 +200,13 @@ export function BodyScanUploader({ onCompleted }: { onCompleted?: () => void }) 
             </h3>
             <ul className="space-y-2 text-xs" style={{ color: "var(--text-muted)" }}>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" /> Full height head-to-toe or waist-up visible
+                <CheckCircle2 className="w-4 h-4 text-[var(--text)] flex-shrink-0" /> Full height head-to-toe or waist-up visible
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" /> Neutral posture with arms slightly apart
+                <CheckCircle2 className="w-4 h-4 text-[var(--text)] flex-shrink-0" /> Neutral posture with arms slightly apart
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" /> Well lit, clear contrast against background
+                <CheckCircle2 className="w-4 h-4 text-[var(--text)] flex-shrink-0" /> Well lit, clear contrast against background
               </li>
             </ul>
           </div>

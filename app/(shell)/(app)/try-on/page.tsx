@@ -1,6 +1,5 @@
 "use client";
 import { useEffect } from "react";
-import { Sparkles } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { VirtualTryOnStudio } from "@/components/tryon/VirtualTryOnStudio";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -15,13 +14,8 @@ export default function TryOnPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
       <div className="mb-6">
-        <div className="flex items-center gap-2 mb-1">
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
-            AI Studio
-          </span>
-        </div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: "var(--text)" }}>
-          <Sparkles className="w-6 h-6 text-primary" /> Virtual Try-On Studio
+        <h1 className="font-display text-3xl tracking-tight" style={{ color: "var(--text)" }}>
+          Virtual try-on
         </h1>
         <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
           Upload your full-body photo or body scan and try on any outfit from your wardrobe seamlessly

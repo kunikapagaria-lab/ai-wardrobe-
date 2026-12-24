@@ -53,7 +53,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--text)" }}>Profile</h1>
+        <h1 className="font-display text-3xl tracking-tight" style={{ color: "var(--text)" }}>Profile</h1>
         <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>Your wardrobe insights</p>
       </div>
 
@@ -70,17 +70,17 @@ export default function ProfilePage() {
       ) : (
       <>
       {/* Body Scan / Virtual Try-On Banner */}
-      <div className="card bg-gradient-to-r from-emerald-900 to-teal-800 text-white rounded-3xl p-5 mb-6 flex items-center justify-between shadow-sm">
+      <div className="card bg-white border text-[var(--text)] p-5 mb-6 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white shrink-0">
+          <div className="w-12 h-12 border flex items-center justify-center shrink-0">
             <Sparkles className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-emerald-200">
+            <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
               Virtual Try-On
             </span>
-            <h2 className="font-bold text-base mt-1">Full Body Scan & Avatar</h2>
-            <p className="text-xs text-emerald-100/80">
+            <h2 className="font-display text-xl mt-1">Full Body Scan & Avatar</h2>
+            <p className="text-xs text-[var(--text-secondary)]">
               {bodyProfile?.body_photo_url
                 ? "Your full-body photo scan is configured and ready."
                 : "Upload your photo scan to start trying on wardrobe items."}
@@ -90,7 +90,7 @@ export default function ProfilePage() {
 
         <Link
           href="/try-on"
-          className="px-4 py-2 bg-white text-emerald-950 font-bold text-xs rounded-xl shadow hover:bg-emerald-50 transition shrink-0 flex items-center gap-1.5"
+          className="px-4 py-2 bg-[var(--text)] text-[var(--background)] text-[11px] uppercase tracking-[0.18em] transition shrink-0 flex items-center gap-1.5 hover:opacity-85"
         >
           Open Studio
         </Link>
