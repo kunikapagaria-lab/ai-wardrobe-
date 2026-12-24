@@ -3,11 +3,33 @@ import { overlayGarment, type TryOnCategory } from "@/lib/tryon-fallback";
 import { Client } from "@gradio/client";
 import { requireUser } from "@/lib/require-auth";
 import { checkImageUrl, fetchImageBuffer } from "@/lib/safe-url";
+import { createClient } from "@/lib/supabase/server";
+
+// The AI space hands back a temporary file link that can expire or refuse
+// hot-linking. Copy the picture into our own storage so the link is permanent.
+async function keepResult(url: string, userId: string): Promise<string> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) return url;
+    const type = res.headers.get("content-type") ?? "image/png";
+    if (!type.startsWith("image/")) return url;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > 12 * 1024 * 1024) return url;
+    const ext = type.includes("webp") ? "webp" : type.includes("jpeg") ? "jpg" : "png";
+    const path = `${userId}/tryon/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+    const supabase = await createClient();
+    const { error } = await supabase.storage.from("clothing-photos").upload(path, buf, { contentType: type, upsert: false });
+    if (error) return url;
+    return supabase.storage.from("clothing-photos").getPublicUrl(path).data.publicUrl;
+  } catch {
+    return url;
+  }
+}
 
 export const maxDuration = 60; // 60s timeout for AI generation
 
 export async function POST(req: Request) {
-  const { unauthorized } = await requireUser();
+  const { user, unauthorized } = await requireUser();
   if (unauthorized) return unauthorized;
 
   try {
@@ -88,7 +110,7 @@ export async function POST(req: Request) {
         console.log("IDM-VTON AI Try-On success:", resultUrl);
         return NextResponse.json({
           success: true,
-          result_photo_url: resultUrl,
+          result_photo_url: await keepResult(resultUrl, user!.id),
           is_simulated: false,
           engine: `IDM-VTON Neural AI (${vtoCategory})`,
         });

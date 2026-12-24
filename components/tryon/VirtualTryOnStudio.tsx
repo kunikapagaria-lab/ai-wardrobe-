@@ -93,7 +93,8 @@ export function VirtualTryOnStudio() {
         <div className="relative border bg-[#EFEDE7] aspect-[3/4] overflow-hidden flex items-center justify-center" style={{ borderColor: "var(--border)" }}>
           {shown ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={shown} alt={result && !showOriginal ? "Try-on result" : "Your photo"} className={`w-full h-full object-cover transition-opacity duration-300 ${busy ? "opacity-40" : ""}`} />
+            <img src={shown} alt={result && !showOriginal ? "Try-on result" : "Your photo"} className={`w-full h-full object-cover transition-opacity duration-300 ${busy ? "opacity-40" : ""}`}
+              onError={() => { if (result && !showOriginal) { setResult(null); toast.error("That result has expired — please try it on again."); } }} />
           ) : (
             <p className="text-sm px-10 text-center" style={{ color: "var(--text-muted)" }}>Choose a photo to begin.</p>
           )}
@@ -219,7 +220,7 @@ export function VirtualTryOnStudio() {
               {tryOnRenders.slice(0, 10).map((r) => (
                 <button key={r.id} onClick={() => { setResult({ url: r.result_photo_url, simulated: false }); setShowOriginal(false); }} className="shrink-0 w-16 aspect-[3/4] border overflow-hidden hover:border-[var(--text)]" style={{ borderColor: "var(--border)" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={r.result_photo_url} alt="Earlier try-on" className="w-full h-full object-cover" />
+                  <img src={r.result_photo_url} alt="Earlier try-on" className="w-full h-full object-cover" onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} />
                 </button>
               ))}
             </div>
