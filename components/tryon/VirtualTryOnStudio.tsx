@@ -1,306 +1,230 @@
 "use client";
-import { useState } from "react";
-import { Sparkles, Shirt, User, Check, Loader2, Image as ImageIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Upload, Loader2, Download, RefreshCw } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
-import { CATEGORY_LABELS } from "@/lib/utils";
 import { toast } from "@/lib/toast";
-import { BodyScanUploader } from "./BodyScanUploader";
 import type { ClothingItem } from "@/types";
 
+// Plain-background, upper-body photos in the exact format the try-on model was trained on.
+const MODELS = [1, 2, 3, 4, 5].map((n) => `/tryon/model-${n}.jpg`);
+
+const GROUPS = [
+  { key: "top", label: "Tops", cats: ["top", "outerwear", "activewear"] },
+  { key: "bottom", label: "Bottoms", cats: ["bottom"] },
+  { key: "dress", label: "Dresses", cats: ["dress", "co-ord", "jumpsuit", "traditional"] },
+];
+
+const STATUS = [
+  [0, "Reading your photo"],
+  [6, "Finding the garment’s shape"],
+  [14, "Fitting it on"],
+  [26, "Almost there — the free AI is a little slow"],
+  [45, "Still working"],
+] as const;
+
+interface Result { url: string; simulated: boolean }
+
 export function VirtualTryOnStudio() {
-  const { bodyProfile, items, tryOnRenders, runVirtualTryOn, uploading } = useWardrobeStore();
+  const { bodyProfile, items, tryOnRenders, saveBodyPhoto, runVirtualTryOn } = useWardrobeStore();
+  const photo = bodyProfile?.body_photo_url ?? null;
 
-  const [selectedGarment, setSelectedGarment] = useState<ClothingItem | null>(null);
-  const [customGarmentUrl, setCustomGarmentUrl] = useState<string>("");
-  const [activeTab, setActiveTab] = useState<"wardrobe" | "custom">("wardrobe");
-  const [latestRenderUrl, setLatestRenderUrl] = useState<string | null>(null);
-  const [sliderPosition, setSliderPosition] = useState<number>(50);
-  const [isProcessing, setIsProcessing] = useState<boolean>(false);
-  const [showBodyUploader, setShowBodyUploader] = useState<boolean>(!bodyProfile?.body_photo_url);
+  const [changing, setChanging] = useState(false);
+  const [savingPhoto, setSavingPhoto] = useState(false);
+  const [group, setGroup] = useState(GROUPS[0].key);
+  const [picked, setPicked] = useState<ClothingItem | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [showOriginal, setShowOriginal] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
-  const activeBodyPhoto = bodyProfile?.body_photo_url;
+  useEffect(() => {
+    if (!busy) return;
+    const t = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => clearInterval(t);
+  }, [busy]);
 
-  const handleRunTryOn = async () => {
-    const targetUrl = selectedGarment?.photo_url || customGarmentUrl;
-    if (!targetUrl) {
-      toast.error("Please select a garment or enter an image URL");
-      return;
-    }
-    if (!activeBodyPhoto) {
-      setShowBodyUploader(true);
-      toast.error("Please upload or select a body photo first!");
-      return;
-    }
+  const garments = useMemo(() => {
+    const cats = GROUPS.find((g) => g.key === group)?.cats ?? [];
+    return items.filter((i) => cats.includes(i.tags.category));
+  }, [items, group]);
 
-    setIsProcessing(true);
+  const setPhoto = async (file: File) => {
+    setSavingPhoto(true);
     try {
-      const category = selectedGarment?.tags?.category || "top";
-      const render = await runVirtualTryOn(targetUrl, category, selectedGarment?.id);
-      if (render) {
-        setLatestRenderUrl(render.result_photo_url);
-        toast.success("Virtual Try-On generated successfully!");
-      }
+      await saveBodyPhoto(file);
+      setResult(null);
+      setChanging(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to generate try-on");
+      toast.error(err instanceof Error ? err.message : "Couldn't save that photo");
     } finally {
-      setIsProcessing(false);
+      setSavingPhoto(false);
     }
   };
 
+  const chooseModel = async (src: string) => {
+    const blob = await fetch(src).then((r) => r.blob());
+    await setPhoto(new File([blob], "model.jpg", { type: "image/jpeg" }));
+  };
+
+  const run = async () => {
+    if (!photo || !picked) return;
+    setBusy(true);
+    setElapsed(0);
+    setResult(null);
+    try {
+      const render = await runVirtualTryOn(picked.photo_url, picked.tags.category, picked.id);
+      if (render) setResult({ url: render.result_photo_url, simulated: !!render.simulated });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Try-on failed — please try again");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const status = [...STATUS].reverse().find(([s]) => elapsed >= s)?.[1] ?? STATUS[0][1];
+  const shown = result && !showOriginal ? result.url : photo;
+  const pickingPhoto = !photo || changing;
+
   return (
-    <div className="space-y-6">
-      {/* Body Scan Profile Banner / Modal Toggle */}
-      {showBodyUploader || !activeBodyPhoto ? (
-        <BodyScanUploader onCompleted={() => setShowBodyUploader(false)} />
-      ) : (
-        <div className="card bg-white rounded-2xl border p-4 flex items-center justify-between" style={{ borderColor: "var(--border)" }}>
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-16 rounded-xl overflow-hidden border bg-gray-100 flex-shrink-0" style={{ borderColor: "var(--border)" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={activeBodyPhoto} alt="Body scan" className="w-full h-full object-cover" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text)] flex items-center gap-1">
-                <Check className="w-3.5 h-3.5" /> Body Scan Loaded
-              </p>
-              <h3 className="font-bold text-sm" style={{ color: "var(--text)" }}>Ready for Virtual Try-On</h3>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowBodyUploader(true)}
-            className="px-3 py-1.5 rounded-xl border text-xs font-semibold hover:bg-gray-50 transition"
-            style={{ borderColor: "var(--border)", color: "var(--text)" }}
-          >
-            Change Photo
-          </button>
-        </div>
-      )}
-
-      {/* Main Studio Workbench */}
-      <div className="grid lg:grid-cols-12 gap-6">
-        {/* Left Column: Garment Selector */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="card bg-white rounded-3xl border p-5" style={{ borderColor: "var(--border)" }}>
-            <h2 className="font-bold text-base mb-3 flex items-center gap-2" style={{ color: "var(--text)" }}>
-              <Shirt className="w-4 h-4 text-primary" /> Select Garment
-            </h2>
-
-            <div className="flex border-b mb-4" style={{ borderColor: "var(--border)" }}>
-              <button
-                type="button"
-                onClick={() => setActiveTab("wardrobe")}
-                className={`py-2 px-4 text-xs font-semibold border-b-2 transition ${
-                  activeTab === "wardrobe" ? "border-primary text-primary" : "border-transparent text-gray-500"
-                }`}
-              >
-                My Wardrobe ({items.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("custom")}
-                className={`py-2 px-4 text-xs font-semibold border-b-2 transition ${
-                  activeTab === "custom" ? "border-primary text-primary" : "border-transparent text-gray-500"
-                }`}
-              >
-                Custom URL
-              </button>
-            </div>
-
-            {activeTab === "wardrobe" ? (
-              <div className="grid grid-cols-3 gap-2.5 max-h-96 overflow-y-auto pr-1">
-                {items.length === 0 ? (
-                  <div className="col-span-3 py-8 text-center text-xs text-gray-400">
-                    No clothing items in your wardrobe yet.
-                  </div>
-                ) : (
-                  items.map((item) => {
-                    const isSelected = selectedGarment?.id === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setSelectedGarment(item)}
-                        className={`relative rounded-xl overflow-hidden border aspect-square hover:opacity-90 transition group ${
-                          isSelected ? "ring-2 ring-primary border-primary" : ""
-                        }`}
-                        style={{ borderColor: isSelected ? "var(--primary)" : "var(--border)" }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.thumbnail_url || item.photo_url}
-                          alt={item.name || item.tags.category}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 bg-black/60 p-1 text-[10px] text-white font-medium truncate capitalize">
-                          {CATEGORY_LABELS[item.tags.category] || item.tags.category}
-                        </div>
-                        {isSelected && (
-                          <div className="absolute top-1 right-1 w-4 h-4 bg-primary text-white rounded-full flex items-center justify-center">
-                            <Check className="w-3 h-3" />
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <label className="text-xs font-medium text-gray-600 block">Garment Image URL</label>
-                <input
-                  type="url"
-                  placeholder="https://example.com/jacket.jpg"
-                  value={customGarmentUrl}
-                  onChange={(e) => {
-                    setCustomGarmentUrl(e.target.value);
-                    setSelectedGarment(null);
-                  }}
-                  className="w-full px-3 py-2 border rounded-xl text-xs outline-none focus:ring-2 ring-primary"
-                  style={{ borderColor: "var(--border)" }}
-                />
-                {customGarmentUrl && (
-                  <div className="h-40 rounded-xl overflow-hidden border bg-gray-50 flex items-center justify-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={customGarmentUrl} alt="Garment preview" className="h-full object-contain" />
-                  </div>
-                )}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleRunTryOn}
-              disabled={isProcessing || uploading || (!selectedGarment && !customGarmentUrl)}
-              className="w-full mt-5 py-3 px-4 rounded-xl font-bold text-xs text-white transition flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
-              style={{ background: "var(--primary)" }}
-            >
-              {isProcessing || uploading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Synthesizing Virtual Try-On…
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4" /> Generate Try-On Look
-                </>
+    <div className="grid lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] gap-10 items-start">
+      {/* Stage */}
+      <div className="lg:sticky lg:top-24">
+        <div className="relative border bg-[#EFEDE7] aspect-[3/4] overflow-hidden flex items-center justify-center" style={{ borderColor: "var(--border)" }}>
+          {shown ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={shown} alt={result && !showOriginal ? "Try-on result" : "Your photo"} className={`w-full h-full object-cover transition-opacity duration-300 ${busy ? "opacity-40" : ""}`} />
+          ) : (
+            <p className="text-sm px-10 text-center" style={{ color: "var(--text-muted)" }}>Choose a photo to begin.</p>
+          )}
+          {busy && (
+            <div className="absolute inset-0 flex items-center justify-center px-6"><div className="flex flex-col items-center gap-3 text-center bg-white/90 border px-6 py-5" style={{ borderColor: "var(--border)" }}>
+              {picked && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={picked.thumbnail_url || picked.photo_url} alt="" className="w-20 h-24 object-contain bg-white/80 p-2 border" style={{ borderColor: "var(--border)" }} />
               )}
-            </button>
-          </div>
+              <Loader2 className="w-5 h-5 animate-spin" />
+              <p className="text-sm" style={{ color: "var(--text)" }}>{status}…</p>
+              <p className="text-[11px] tracking-[0.12em] uppercase" style={{ color: "var(--text-muted)" }}>{elapsed}s · usually 15–40s</p>
+            </div></div>
+          )}
         </div>
 
-        {/* Right Column: Try-On Interactive Preview Canvas */}
-        <div className="lg:col-span-7">
-          <div className="card bg-white rounded-3xl border p-5 h-full flex flex-col justify-between" style={{ borderColor: "var(--border)" }}>
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-bold text-base flex items-center gap-2" style={{ color: "var(--text)" }}>
-                  <Sparkles className="w-4 h-4" /> Interactive Try-On Canvas
-                </h2>
-                {latestRenderUrl && (
-                  <span className="text-[10px] font-semibold uppercase tracking-wider bg-white text-[var(--text)] px-2.5 py-1 border">
-                    Live Render
-                  </span>
-                )}
-              </div>
+        {result && !busy && (
+          <div className="mt-3 space-y-3">
+            {result.simulated && (
+              <p className="text-xs border p-3 bg-white" style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}>
+                The free AI engine is busy right now, so this is only a quick overlay — not a true fit. Try the AI again in a minute.
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="closet-action"
+                onPointerDown={() => setShowOriginal(true)}
+                onPointerUp={() => setShowOriginal(false)}
+                onPointerLeave={() => setShowOriginal(false)}
+              >
+                Hold to compare
+              </button>
+              {result.simulated ? (
+                <button className="closet-action closet-action-primary" onClick={run}><RefreshCw className="w-3.5 h-3.5" /> Try AI again</button>
+              ) : (
+                <a className="closet-action" href={result.url} download="try-on.jpg" target="_blank" rel="noreferrer"><Download className="w-3.5 h-3.5" /> Download</a>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
 
-              {/* Render Window / Before-After Slider */}
-              <div className="relative rounded-2xl overflow-hidden border bg-[#EFEDE7] h-[480px] flex items-center justify-center select-none" style={{ borderColor: "var(--border)" }}>
-                {isProcessing ? (
-                  <div className="text-center text-[var(--text)] space-y-3 p-6">
-                    <Loader2 className="w-10 h-10 animate-spin mx-auto text-primary" />
-                    <p className="font-semibold text-sm">Generating AI Neural Virtual Try-On…</p>
-                    <p className="text-xs text-[var(--text-secondary)] max-w-xs mx-auto">
-                      Running IDM-VTON Diffusion model: Isolating garment background and photorealistically draping fabric onto body scan posture (~15–30s).
-                    </p>
-                  </div>
-                ) : latestRenderUrl && activeBodyPhoto ? (
-                  <div className="relative w-full h-full">
-                    {/* After Image (Full background) */}
+      {/* Steps */}
+      <div className="space-y-10">
+        <section>
+          <h2 className="closet-sign mb-1">1 · Your photo</h2>
+          {!pickingPhoto ? (
+            <div className="flex items-center gap-4 mt-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo!} alt="" className="w-14 h-[72px] object-cover border" style={{ borderColor: "var(--border)" }} />
+              <button className="closet-action" onClick={() => setChanging(true)}>Change photo</button>
+            </div>
+          ) : (
+            <div className="mt-3 space-y-4">
+              <p className="text-xs" style={{ color: "var(--text-muted)" }}>Pick a sample model, or upload your own — standing straight, facing the camera, plain background.</p>
+              <div className="grid grid-cols-5 gap-2">
+                {MODELS.map((m) => (
+                  <button key={m} disabled={savingPhoto} onClick={() => chooseModel(m)} className="border bg-white aspect-[3/4] overflow-hidden disabled:opacity-50 hover:border-[var(--text)] transition-colors" style={{ borderColor: "var(--border)" }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={latestRenderUrl} alt="Try-on Result" className="w-full h-full object-contain" />
-
-                    {/* Before Image (Clipped by Slider) */}
-                    <div
-                      className="absolute inset-y-0 left-0 overflow-hidden"
-                      style={{ width: `${sliderPosition}%` }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={activeBodyPhoto} alt="Original Body Scan" className="w-full h-full object-contain max-w-none" />
-                    </div>
-
-                    {/* Slider Divider Line */}
-                    <div
-                      className="absolute inset-y-0 w-1 bg-white cursor-ew-resize shadow-lg flex items-center justify-center"
-                      style={{ left: `${sliderPosition}%` }}
-                    >
-                      <div className="w-6 h-6 rounded-full bg-white text-black text-[10px] font-bold flex items-center justify-center shadow-md">
-                        ↔
-                      </div>
-                    </div>
-
-                    {/* Range Input for dragging */}
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={sliderPosition}
-                      onChange={(e) => setSliderPosition(Number(e.target.value))}
-                      className="absolute inset-0 opacity-0 cursor-ew-resize w-full h-full"
-                    />
-
-                    {/* Overlay Badges */}
-                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-1 rounded-lg">
-                      Original Body Scan ({sliderPosition}%)
-                    </div>
-                    <div className="absolute top-3 right-3 bg-primary/80 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-1 rounded-lg">
-                      Virtual Try-On
-                    </div>
-                  </div>
-                ) : activeBodyPhoto ? (
-                  <div className="text-center text-[var(--text-muted)] space-y-2 p-6">
-                    <ImageIcon className="w-12 h-12 mx-auto text-[var(--text-muted)]" />
-                    <p className="font-semibold text-sm text-[var(--text)]">Select a garment & click Generate Try-On</p>
-                    <p className="text-xs text-[var(--text-muted)] max-w-xs mx-auto">
-                      Your full-body scan is ready. Pick any piece from your wardrobe to see it styled on you.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="text-center text-[var(--text-muted)] space-y-2 p-6">
-                    <User className="w-12 h-12 mx-auto text-[var(--text-muted)]" />
-                    <p className="font-semibold text-sm text-[var(--text)]">Upload your Body Scan first</p>
-                    <p className="text-xs text-[var(--text-muted)] max-w-xs mx-auto">
-                      Upload a full-length photo above to unlock real-time virtual try-ons.
-                    </p>
-                  </div>
-                )}
+                    <img src={m} alt="Sample model" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-3">
+                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPhoto(f); e.target.value = ""; }} />
+                <button className="closet-action" disabled={savingPhoto} onClick={() => fileRef.current?.click()}>
+                  {savingPhoto ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} Upload your photo
+                </button>
+                {changing && photo && <button className="text-xs underline" style={{ color: "var(--text-muted)" }} onClick={() => setChanging(false)}>Cancel</button>}
               </div>
             </div>
+          )}
+        </section>
 
-            {/* Try-On History Gallery */}
-            {tryOnRenders.length > 0 && (
-              <div className="mt-4 pt-4 border-t" style={{ borderColor: "var(--border)" }}>
-                <h3 className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--text-secondary)" }}>
-                  Recent Try-On Looks
-                </h3>
-                <div className="flex gap-2 overflow-x-auto pb-1">
-                  {tryOnRenders.slice(0, 6).map((render) => (
-                    <button
-                      key={render.id}
-                      type="button"
-                      onClick={() => setLatestRenderUrl(render.result_photo_url)}
-                      className="w-16 h-20 rounded-xl overflow-hidden border flex-shrink-0 hover:ring-2 ring-primary transition"
-                      style={{ borderColor: "var(--border)" }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={render.result_photo_url} alt="Past try-on render" className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+        <section>
+          <h2 className="closet-sign mb-3">2 · Pick a piece</h2>
+          <div className="flex gap-6 border-b mb-4" style={{ borderColor: "var(--border)" }}>
+            {GROUPS.map((g) => (
+              <button
+                key={g.key}
+                onClick={() => setGroup(g.key)}
+                className={`py-2 -mb-px text-xs uppercase tracking-[0.18em] border-b transition-colors ${group === g.key ? "border-[var(--text)] text-[var(--text)]" : "border-transparent text-[var(--text-muted)] hover:text-[var(--text)]"}`}
+              >
+                {g.label}
+              </button>
+            ))}
           </div>
-        </div>
+          {garments.length === 0 ? (
+            <p className="text-sm" style={{ color: "var(--text-muted)" }}>Nothing here yet — add some pieces to your closet first.</p>
+          ) : (
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+              {garments.map((g) => (
+                <button
+                  key={g.id}
+                  onClick={() => setPicked(g)}
+                  className={`border bg-white aspect-square p-2 transition-colors ${picked?.id === g.id ? "border-[var(--text)] outline outline-1 outline-[var(--text)]" : "hover:border-[var(--text-muted)]"}`}
+                  style={picked?.id === g.id ? undefined : { borderColor: "var(--border)" }}
+                  aria-pressed={picked?.id === g.id}
+                  title={g.name ?? g.tags.category}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={g.thumbnail_url || g.photo_url} alt={g.name ?? g.tags.category} className="w-full h-full object-contain" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section>
+          <h2 className="closet-sign mb-3">3 · Try it on</h2>
+          <button className="closet-action closet-action-primary" disabled={!photo || !picked || busy || pickingPhoto} onClick={run}>
+            {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null} {busy ? "Fitting…" : "Try it on"}
+          </button>
+          <p className="text-xs mt-3" style={{ color: "var(--text-muted)" }}>
+            Free AI try-on. Shoes and jewellery aren’t supported, and results work best with a plain-background photo.
+          </p>
+        </section>
+
+        {tryOnRenders.length > 0 && (
+          <section>
+            <h2 className="closet-sign mb-3">Recent</h2>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {tryOnRenders.slice(0, 10).map((r) => (
+                <button key={r.id} onClick={() => { setResult({ url: r.result_photo_url, simulated: false }); setShowOriginal(false); }} className="shrink-0 w-16 aspect-[3/4] border overflow-hidden hover:border-[var(--text)]" style={{ borderColor: "var(--border)" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={r.result_photo_url} alt="Earlier try-on" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

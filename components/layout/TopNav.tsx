@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Home, Shirt, Sparkles, CalendarDays, User, Palette, ShoppingBag, LogIn, ChevronDown, DoorOpen, ChartNoAxesColumn } from "lucide-react";
+import { Home, Shirt, Sparkles, CalendarDays, User, ShoppingBag, LogIn, ChevronDown, DoorOpen, ChartNoAxesColumn } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string; icon: typeof Home; secondary?: boolean };
@@ -22,7 +22,6 @@ export const LOGGED_IN_NAV: NavItem[] = [
   { href: "/try-on", label: "Try-On", icon: Sparkles, secondary: true },
   { href: "/outfits", label: "Style AI", icon: Sparkles },
   { href: "/insights", label: "Insights", icon: ChartNoAxesColumn, secondary: true },
-  { href: "/palette", label: "Palette", icon: Palette, secondary: true },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/profile", label: "Profile", icon: User, secondary: true },

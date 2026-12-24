@@ -197,7 +197,7 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
     const supabase = createClient();
     try {
       const user = await getUserSafe(supabase);
-      const res = await callApi<{ success: boolean; result_photo_url: string }>("/api/virtual-try-on", {
+      const res = await callApi<{ success: boolean; result_photo_url: string; is_simulated?: boolean }>("/api/virtual-try-on", {
         body_photo_url: currentBodyPhoto,
         garment_photo_url: garmentPhotoUrl,
         category,
@@ -212,7 +212,11 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
         garment_id: garmentId,
         category,
         created_at: new Date().toISOString(),
+        simulated: !!res.is_simulated,
       };
+
+      // A quick overlay (AI was busy) isn't worth keeping in the user's history.
+      if (res.is_simulated) return newRender;
 
       if (user) {
         await supabase.from("virtual_tryon_renders").insert({

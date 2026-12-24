@@ -6,6 +6,7 @@ import { useWardrobeStore } from "@/store/wardrobe";
 import { computePaletteInsights } from "@/lib/palette";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import { FamilyDistributionBar } from "@/components/palette/FamilyDistributionBar";
+import { CategoryColorGrid } from "@/components/palette/CategoryColorGrid";
 import { GapInsights } from "@/components/palette/GapInsights";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -73,9 +74,6 @@ export default function InsightsPage() {
           <section className="card bg-white rounded-2xl border p-5" style={{ borderColor: "var(--border)" }}>
             <div className="flex items-center justify-between mb-1">
               <h2 className="font-semibold" style={{ color: "var(--text)" }}>The dresser</h2>
-              <Link href="/palette" className="text-xs font-semibold inline-flex items-center gap-1" style={{ color: "var(--primary-dark)" }}>
-                Full palette <ArrowRight className="w-3 h-3" />
-              </Link>
             </div>
             <p className="text-xs mb-4" style={{ color: "var(--text-muted)" }}>Tap a colour to see only those pieces in your closet.</p>
             <div className="flex flex-wrap gap-x-4 gap-y-3">
@@ -97,6 +95,12 @@ export default function InsightsPage() {
           <section className="card bg-white rounded-2xl border p-5" style={{ borderColor: "var(--border)" }}>
             <h2 className="font-semibold mb-4" style={{ color: "var(--text)" }}>Palette balance</h2>
             <FamilyDistributionBar familyCounts={insights.familyCounts} total={insights.totalMentions} />
+          </section>
+
+          <section className="card bg-white rounded-2xl border p-5" style={{ borderColor: "var(--border)" }}>
+            <h2 className="font-semibold mb-1" style={{ color: "var(--text)" }}>Coverage by category</h2>
+            <p className="text-xs mb-4" style={{ color: "var(--text-muted)" }}>Which colour families you own in each kind of piece.</p>
+            <CategoryColorGrid categories={insights.categories} matrix={insights.categoryMatrix} />
           </section>
 
           <div className="grid sm:grid-cols-2 gap-5">

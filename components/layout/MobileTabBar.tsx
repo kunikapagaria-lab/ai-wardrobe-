@@ -10,7 +10,7 @@ const TABS = [
   { href: "/closet", label: "Closet", icon: Shirt, also: ["/wardrobe", "/shop", "/try-on"] },
   { href: "/outfits", label: "Style", icon: Sparkles, also: [] as string[] },
   { href: "/calendar", label: "Calendar", icon: CalendarDays, also: [] as string[] },
-  { href: "/insights", label: "Insights", icon: ChartNoAxesColumn, also: ["/palette", "/profile"] },
+  { href: "/insights", label: "Insights", icon: ChartNoAxesColumn, also: ["/profile"] },
 ];
 
 export function MobileTabBar() {

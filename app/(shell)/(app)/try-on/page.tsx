@@ -18,7 +18,7 @@ export default function TryOnPage() {
           Virtual try-on
         </h1>
         <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
-          Upload your full-body photo or body scan and try on any outfit from your wardrobe seamlessly
+          Pick a photo, pick a piece from your closet, and see it on you.
         </p>
       </div>
 

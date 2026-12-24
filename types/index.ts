@@ -141,5 +141,7 @@ export interface VirtualTryOnRender {
   garment_id?: string;
   category: string;
   created_at: string;
+  /** True when the AI engine was busy and a quick overlay was used instead. Never saved. */
+  simulated?: boolean;
 }
 
