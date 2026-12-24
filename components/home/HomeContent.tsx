@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import {
   Camera,
   Sparkles,
-  Palette,
   CalendarDays,
   Wand2,
   ArrowRight,
@@ -87,29 +86,14 @@ const SHOWCASE = [
 
 const FEATURES = [
   { icon: Sparkles, title: "Style AI", desc: "Ask AI to finish an outfit around a piece you already put on the podium." },
-  { icon: Palette, title: "Palette intelligence", desc: "See your wardrobe's color story at a glance — and where the gaps are." },
   { icon: CalendarDays, title: "Outfit planner", desc: "Plan looks ahead on a calendar and see exactly how each outfit is layered." },
 ];
-
-// The colour story is worked out from the pieces themselves.
-const SWATCHES = (() => {
-  const m = new Map<string, { color: string; name: string; n: number }>();
-  ALL.forEach((p) => { const e = m.get(p.hex) ?? { color: p.hex, name: p.colorName, n: 0 }; e.n++; m.set(p.hex, e); });
-  return [...m.values()].sort((a, b) => b.n - a.n).map((e) => ({ color: e.color, name: e.name, percentage: `${Math.round((e.n / ALL.length) * 100)}%` }));
-})();
 
 const sortedItems = (files: string[]) => pcs(...files).sort((a, b) => podiumRank(a) - podiumRank(b));
 
 export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   // Lookbook State
   const [activeOccasion, setActiveOccasion] = useState(OCCASIONS[0]);
-
-  // Palette State
-  const [selectedColorFilter, setSelectedColorFilter] = useState<string | null>(null);
-
-  const filteredItemsByColor = selectedColorFilter
-    ? ALL.filter((i) => i.hex === selectedColorFilter)
-    : ALL;
 
   // Real account data — only fetched/shown once signed in, so this reflects
   // whatever the user has actually saved (wardrobe items, wishlist looks).
@@ -299,88 +283,6 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
       </section>
 
 
-      {/* Interactive Palette Intelligence */}
-      <section className="py-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="font-display text-3xl font-bold mb-4" style={{ color: "var(--w-text)" }}>Palette Intelligence</h2>
-            <p style={{ color: "var(--w-text-muted)" }}>
-              Filter the digitized wardrobe by color spectrum to view catalog inventory distribution.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-3xl shadow-md" style={{ background: "var(--w-card)" }}>
-            <div className="flex flex-col md:flex-row gap-8">
-              {/* Palette swatches breakdown */}
-              <div className="md:w-1/3 space-y-4 border-r pr-6" style={{ borderColor: "#E8DAC0" }}>
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-sm" style={{ color: "var(--w-card-text)" }}>Wardrobe Color Story</h3>
-                  {selectedColorFilter && (
-                    <button
-                      onClick={() => setSelectedColorFilter(null)}
-                      className="text-xs font-semibold transition-colors"
-                      style={{ color: "var(--w-card-text-muted)" }}
-                    >
-                      Show All
-                    </button>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  {SWATCHES.map((sw) => {
-                    const isSelected = selectedColorFilter === sw.color;
-                    return (
-                      <button
-                        key={sw.color}
-                        onClick={() => setSelectedColorFilter(sw.color)}
-                        className="w-full flex items-center justify-between p-2 rounded-xl transition-all border"
-                        style={
-                          isSelected
-                            ? { background: "#F0E2CC", borderColor: "#E0CBA0", fontWeight: 700 }
-                            : { background: "transparent", borderColor: "transparent" }
-                        }
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="w-5 h-5 rounded-lg border shadow-sm" style={{ background: sw.color }} />
-                          <span className="text-xs text-left" style={{ color: "var(--w-card-text)" }}>{sw.name}</span>
-                        </div>
-                        <span className="text-xs font-medium" style={{ color: "var(--w-card-text-muted)" }}>{sw.percentage}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Filtered items */}
-              <div className="md:w-2/3">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-bold text-sm" style={{ color: "var(--w-card-text)" }}>
-                    {selectedColorFilter ? "Matching Garments" : "All Closet Items"}
-                  </h3>
-                  <span className="text-xs font-medium" style={{ color: "var(--w-card-text-muted)" }}>{filteredItemsByColor.length} items found</span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {filteredItemsByColor.map((item) => (
-                    <div
-                      key={item.file}
-                      className="p-3.5 rounded-xl flex items-center justify-between"
-                      style={{ background: "#F0E2CC" }}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full border shadow-sm flex-shrink-0" style={{ background: item.hex }} />
-                        <span className="text-xs font-bold truncate max-w-[100px]" style={{ color: "var(--w-card-text)" }}>{item.name}</span>
-                      </div>
-                      <span className="text-[9px] font-semibold capitalize" style={{ color: "var(--w-card-text-muted)" }}>{item.category}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
       {/* Weekly Calendar Preview */}
       <section className="py-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
@@ -424,7 +326,7 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
       {/* Built for how you dress - Features */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-20">
         <h2 className="font-display text-3xl font-bold text-center mb-12" style={{ color: "var(--w-text)" }}>Designed for the Modern Wardrobe</h2>
-        <div className="grid sm:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
           {FEATURES.map((f) => (
             <div key={f.title} className="relative rounded-2xl p-6 shadow-sm" style={{ background: "var(--w-card)" }}>
               <f.icon className="w-6 h-6 mb-4" style={{ color: "var(--w-accent)" }} />
