@@ -15,8 +15,12 @@ import {
   Sparkle,
   Shirt,
   Bookmark,
+  DoorOpen,
+  ShoppingBag,
+  Move,
 } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
+import { HomePodium } from "./HomePodium";
 
 // Types
 interface MockItem {
@@ -100,10 +104,17 @@ const STEPS = [
   { icon: Sparkles, title: "Get styled", desc: "Occasion outfits, unexpected mix & match pairings, and a wardrobe you understand." },
 ];
 
+const SHOWCASE = [
+  { icon: DoorOpen, title: "Cabinets that loop", desc: "Tops, dresses, outerwear, bottoms, shoes and bags each get a cabinet. Swipe or scroll and the row keeps going round." },
+  { icon: Move, title: "A podium you can style", desc: "Tap pieces onto the podium. Outerwear hangs beside your top so nothing gets hidden — then drag any piece where you like." },
+  { icon: ShoppingBag, title: "Find what's missing", desc: "Empty cabinet? Search real products matched to your colours and style, and try one on the podium before you buy." },
+  { icon: CalendarDays, title: "Plan the week", desc: "Pin a look to any day and see the whole week on a wall of calendar pages." },
+];
+
 const FEATURES = [
-  { icon: Sparkles, title: "Style AI", desc: "Occasion-based outfit recommendations and AI-curated mix & match pairings from what you already own." },
+  { icon: Sparkles, title: "Style AI", desc: "Ask AI to finish an outfit around a piece you already put on the podium." },
   { icon: Palette, title: "Palette intelligence", desc: "See your wardrobe's color story at a glance — and where the gaps are." },
-  { icon: CalendarDays, title: "Outfit planner", desc: "Plan looks ahead on a calendar, and track wear count and cost-per-wear over time." },
+  { icon: CalendarDays, title: "Outfit planner", desc: "Plan looks ahead on a calendar and see exactly how each outfit is layered." },
 ];
 
 const SWATCHES = [
@@ -136,30 +147,33 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   return (
     <div className="font-sans wardrobe-theme">
       {/* Hero Section */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-20 text-center">
-        <span
-          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full mb-6 border"
-          style={{ background: "rgba(168,112,61,0.14)", color: "var(--w-primary)", borderColor: "var(--w-border)" }}
-        >
-          <Sparkle className="w-3.5 h-3.5 fill-current" />
-          Next-Gen AI Wardrobe Management
-        </span>
-        <h1 className="font-display text-5xl sm:text-6xl font-extrabold leading-tight tracking-tight mb-6" style={{ color: "var(--w-text)" }}>
-          Your closet, <em className="not-italic" style={{ color: "var(--w-primary)" }}>digitized & styled</em>.
-        </h1>
-        <p className="text-lg sm:text-xl mb-10 max-w-2xl mx-auto leading-relaxed" style={{ color: "var(--w-text-muted)" }}>
-          Upload photos of what you own. Let AI automatically crop, categorize, tag, and intelligently mix-and-match your wardrobe to spark new styling ideas.
-        </p>
-        <div className="flex justify-center gap-4">
-          <Link
-            href={isLoggedIn ? "/closet" : "/login"}
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold shadow-md transition-transform hover:scale-[1.02]"
-            style={{ background: "var(--w-primary)", color: "var(--w-primary-text)" }}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-16 grid lg:grid-cols-[1.05fr_1fr] gap-10 items-center">
+        <div className="text-center lg:text-left">
+          <span
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full mb-6 border"
+            style={{ background: "rgba(168,112,61,0.14)", color: "var(--w-primary)", borderColor: "var(--w-border)" }}
           >
-            {isLoggedIn ? "Open your closet" : "View live demo"}
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+            <Sparkle className="w-3.5 h-3.5 fill-current" />
+            Your wardrobe, as a room you can walk through
+          </span>
+          <h1 className="font-display text-5xl sm:text-6xl font-extrabold leading-tight tracking-tight mb-6" style={{ color: "var(--w-text)" }}>
+            Open your closet. <em className="not-italic" style={{ color: "var(--w-primary)" }}>Dress the podium.</em>
+          </h1>
+          <p className="text-lg sm:text-xl mb-9 max-w-xl mx-auto lg:mx-0 leading-relaxed" style={{ color: "var(--w-text-muted)" }}>
+            Photograph what you own and AI cuts it out and tags it. Slide through cabinets, put pieces on a podium, plan your week &mdash; and find what&apos;s missing before you buy it.
+          </p>
+          <div className="flex flex-wrap justify-center lg:justify-start gap-3">
+            <Link
+              href={isLoggedIn ? "/closet" : "/login"}
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold shadow-md transition-transform hover:scale-[1.02]"
+              style={{ background: "var(--w-primary)", color: "var(--w-primary-text)" }}
+            >
+              {isLoggedIn ? "Open your closet" : "View live demo"}
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
+        <HomePodium />
       </section>
 
       {/* Welcome back — real account data, only once signed in */}
@@ -193,6 +207,25 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
         </section>
       )}
 
+
+      {/* The closet, feature by feature */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <h2 className="font-display text-3xl font-bold mb-4" style={{ color: "var(--w-text)" }}>A closet that feels like a closet</h2>
+          <p style={{ color: "var(--w-text-muted)" }}>One calm room instead of a pile of screens.</p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {SHOWCASE.map((f) => (
+            <div key={f.title} className="rounded-2xl p-6 shadow-sm" style={{ background: "var(--w-card)" }}>
+              <div className="w-11 h-11 rounded-2xl flex items-center justify-center mb-4" style={{ background: "rgba(139,94,60,0.14)" }}>
+                <f.icon className="w-5 h-5" style={{ color: "var(--w-accent)" }} />
+              </div>
+              <h3 className="font-bold mb-1.5" style={{ color: "var(--w-card-text)" }}>{f.title}</h3>
+              <p className="text-sm leading-relaxed" style={{ color: "var(--w-card-text-muted)" }}>{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* HOW IT WORKS */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
@@ -451,6 +484,22 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
               <p className="text-sm leading-relaxed" style={{ color: "var(--w-card-text-muted)" }}>{f.desc}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Final call to action */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-20 text-center">
+        <div className="rounded-3xl p-10 shadow-md" style={{ background: "var(--w-card)" }}>
+          <h2 className="font-display text-3xl font-bold mb-3" style={{ color: "var(--w-card-text)" }}>Step into the closet</h2>
+          <p className="mb-6 text-sm" style={{ color: "var(--w-card-text-muted)" }}>The live demo is ready — no sign-up, a full wardrobe to play with.</p>
+          <Link
+            href={isLoggedIn ? "/closet" : "/login"}
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold shadow-md transition-transform hover:scale-[1.02]"
+            style={{ background: "var(--w-primary)", color: "var(--w-primary-text)" }}
+          >
+            {isLoggedIn ? "Open your closet" : "View live demo"}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </section>
 
