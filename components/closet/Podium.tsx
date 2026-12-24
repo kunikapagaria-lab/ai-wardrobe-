@@ -25,6 +25,8 @@ interface Props {
   onClear: () => void;
   onCanvas: () => void;
   onSave: () => void;
+  /** The 3D cabinet scene already draws the podium; render only chips, actions and notes. */
+  controlsOnly?: boolean;
 }
 
 const todayISO = () => {
@@ -32,7 +34,7 @@ const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismissNote, onRemove, onClear, onCanvas, onSave }: Props) {
+export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismissNote, onRemove, onClear, onCanvas, onSave, controlsOnly }: Props) {
   const reduce = useReducedMotion();
   const [wearOpen, setWearOpen] = useState(false);
   const [wearDate, setWearDate] = useState(todayISO);
@@ -52,9 +54,9 @@ export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismi
 
   return (
     <section className="closet-podium-wrap" aria-label="Center podium">
-      <div className="closet-sign text-center mb-2">The podium</div>
+      {!controlsOnly && <div className="closet-sign text-center mb-2">The podium</div>}
 
-      <div className="closet-stage-box">
+      {!controlsOnly && <div className="closet-stage-box">
         <div className="closet-spotlight" aria-hidden="true" />
         <div className="closet-podium-disc" aria-hidden="true" />
         <div className="closet-podium-shadow" aria-hidden="true" />
@@ -65,7 +67,7 @@ export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismi
             <p className="closet-empty">Tap any garment on the rails to place it here.</p>
           )}
         </div>
-      </div>
+      </div>}
 
       {pieces.length > 0 && (
         <ul className="closet-chips" aria-label="Pieces on the podium">

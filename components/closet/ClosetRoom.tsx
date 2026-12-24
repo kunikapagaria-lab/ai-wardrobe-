@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LayoutGrid, Rows3, Plus } from "lucide-react";
+import { LayoutGrid, Rows3, Plus, DoorOpen } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { toast } from "@/lib/toast";
 import { applySelection, matchesColor, podiumRank, zoneOf } from "@/lib/closet";
@@ -15,6 +15,7 @@ import { Shelf, type ShelfSection } from "./Shelf";
 import { SwatchBar } from "./SwatchBar";
 import { LooksWall } from "./LooksWall";
 import { PlannerWall } from "./PlannerWall";
+import { CabinetRoom } from "./CabinetRoom";
 import { Runway } from "./Runway";
 import { useCanvasSeed } from "@/store/canvas-seed";
 import { useUploadQueue } from "@/store/upload-queue";
@@ -27,10 +28,18 @@ const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
   { key: "accessories", label: "Accessories", categories: ["accessory", "other"] },
 ];
 
+// The cabinet scene needs room to breathe; phones and small tablets keep the rails.
+const WIDE_QUERY = "(min-width: 1024px)";
+const subscribeWide = (cb: () => void) => { const m = window.matchMedia(WIDE_QUERY); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
+const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => false);
+
 export function ClosetRoom({ initialColor = null }: { initialColor?: string | null }) {
   const { items, loading, fetchAll, saveOutfit, planOutfit, removePlannedOutfit, plannedOutfits, savedOutfits } = useWardrobeStore();
   const [selected, setSelected] = useState<ClothingItem[]>([]);
   const [flat, setFlat] = useState(false);
+  const [railsView, setRailsView] = useState(false);
+  const wide = useWide();
+  const cabinets = wide && !railsView;
   const [saving, setSaving] = useState(false);
   const [styling, setStyling] = useState(false);
   const [note, setNote] = useState<StyleNote | null>(null);
@@ -140,13 +149,21 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
           <h1 className="font-display text-3xl tracking-tight" style={{ color: "var(--text)" }}>Your closet</h1>
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>Walk the rails, tap pieces onto the podium to build an outfit.</p>
+          <p className="text-sm" style={{ color: "var(--text-muted)" }}>{cabinets ? "Open a cabinet, tap pieces onto the podium to build an outfit." : "Walk the rails, tap pieces onto the podium to build an outfit."}</p>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setFlat((f) => !f)} aria-pressed={flat} className="closet-action">
-            {flat ? <Rows3 className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
-            {flat ? "Hanging view" : "Flat view"}
-          </button>
+          {wide && (
+            <button type="button" onClick={() => setRailsView((v) => !v)} aria-pressed={railsView} className="closet-action">
+              {railsView ? <DoorOpen className="w-4 h-4" /> : <Rows3 className="w-4 h-4" />}
+              {railsView ? "Cabinet view" : "Rails view"}
+            </button>
+          )}
+          {!cabinets && (
+            <button type="button" onClick={() => setFlat((f) => !f)} aria-pressed={flat} className="closet-action">
+              {flat ? <Rows3 className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
+              {flat ? "Hanging view" : "Flat view"}
+            </button>
+          )}
           <button type="button" onClick={openUpload} className="closet-action closet-action-primary"><Plus className="w-4 h-4" /> Add pieces</button>
           <Link href="/wardrobe" className="closet-action">All items</Link>
         </div>
@@ -161,23 +178,47 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
       ) : (
         <div className={`closet-room ${flat ? "closet-room-flat" : ""}`}>
           <SwatchBar swatches={swatches} active={colorFilter} onChange={setColorFilter} />
-          <Rail title="Dresses & Outerwear" items={back} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a dress or coat" side="back" flat={flat} isDimmed={isDimmed} />
-          <Rail title="Tops" items={tops} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a top" side="left" flat={flat} isDimmed={isDimmed} />
-          <Podium
-            pieces={pieces}
-            saving={saving}
-            styling={styling}
-            note={note}
-            onStyle={handleStyle}
-            onWear={handleWear}
-            onDismissNote={() => setNote(null)}
-            onRemove={toggle}
-            onCanvas={handleCanvas}
-            onClear={() => { setSelected([]); setNote(null); }}
-            onSave={handleSave}
-          />
-          <Rail title="Bottoms" items={bottoms} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a bottom" side="right" flat={flat} isDimmed={isDimmed} />
-          <Shelf sections={shelfSections} selectedIds={selectedIds} onToggle={toggle} isDimmed={isDimmed} />
+          {cabinets ? (
+            <>
+              <CabinetRoom items={items} selectedIds={selectedIds} onToggle={toggle} pieces={pieces} isDimmed={isDimmed} onAdd={openUpload} />
+              <div className="closet-podium-row">
+                <Podium
+                  pieces={pieces}
+                  saving={saving}
+                  styling={styling}
+                  note={note}
+                  onStyle={handleStyle}
+                  onWear={handleWear}
+                  onDismissNote={() => setNote(null)}
+                  onRemove={toggle}
+                  onCanvas={handleCanvas}
+                  onClear={() => { setSelected([]); setNote(null); }}
+                  onSave={handleSave}
+                  controlsOnly
+                />
+              </div>
+            </>
+          ) : (
+            <>
+              <Rail title="Dresses & Outerwear" items={back} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a dress or coat" side="back" flat={flat} isDimmed={isDimmed} />
+              <Rail title="Tops" items={tops} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a top" side="left" flat={flat} isDimmed={isDimmed} />
+              <Podium
+                pieces={pieces}
+                saving={saving}
+                styling={styling}
+                note={note}
+                onStyle={handleStyle}
+                onWear={handleWear}
+                onDismissNote={() => setNote(null)}
+                onRemove={toggle}
+                onCanvas={handleCanvas}
+                onClear={() => { setSelected([]); setNote(null); }}
+                onSave={handleSave}
+              />
+              <Rail title="Bottoms" items={bottoms} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a bottom" side="right" flat={flat} isDimmed={isDimmed} />
+              <Shelf sections={shelfSections} selectedIds={selectedIds} onToggle={toggle} isDimmed={isDimmed} />
+            </>
+          )}
           <Runway items={items} onBring={(pcs) => { setNote(null); setSelected(pcs); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
           <PlannerWall
             planned={plannedOutfits}

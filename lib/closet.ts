@@ -29,6 +29,20 @@ export function zoneOf(item: ClothingItem): Zone {
   return "shelf";
 }
 
+/** The cabinets of the walk-in view; each holds one kind of piece. */
+export type Cabinet = "dress" | "top" | "outerwear" | "bottom" | "shoes" | "acc";
+
+export function cabinetOf(item: ClothingItem): Cabinet {
+  switch (slotOf(item)) {
+    case "fullbody": return "dress";
+    case "top": return "top";
+    case "outerwear": return "outerwear";
+    case "bottom": return "bottom";
+    case "shoes": return "shoes";
+    default: return "acc"; // bags, jewellery, accessories
+  }
+}
+
 /** Does this piece have the given palette swatch (by resolved colour label)? */
 export const matchesColor = (item: ClothingItem, label: string) =>
   item.tags.colors.some((c) => resolveColor(c).label === label);
