@@ -16,7 +16,7 @@ interface Props {
   pieces: ClothingItem[];
   isDimmed?: (item: ClothingItem) => boolean;
   onAdd: () => void;
-  onFind: (cabinet: Cabinet) => void;
+  onFind?: (cabinet: Cabinet) => void;
   /** Chips and actions for the outfit, shown right under the podium. */
   controls: ReactNode;
 }
@@ -119,7 +119,7 @@ export function PhoneCloset({ items, selectedIds, onToggle, pieces, isDimmed, on
             })}
           </ul>
         )}
-        {list.length <= 2 && (
+        {onFind && list.length <= 2 && (
           <button type="button" className="ph-find" onClick={() => onFind(key)}>
             <ShoppingBag className="w-4 h-4" /> {list.length === 0 ? "Find one to buy" : "Find more to buy"}
           </button>

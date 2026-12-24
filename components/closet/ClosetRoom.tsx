@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { LayoutGrid, Rows3, Plus, DoorOpen } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
@@ -16,6 +16,7 @@ import { LooksWall } from "./LooksWall";
 import { PlannerWall } from "./PlannerWall";
 import { CabinetRoom } from "./CabinetRoom";
 import { PhoneCloset } from "./PhoneCloset";
+import { useWide } from "./useWide";
 import { FindToBuyPanel } from "./FindToBuyPanel";
 import { TRY_PREFIX, isTryOn } from "./OutfitStage";
 import type { ProductMatch } from "@/lib/serpapi";
@@ -30,11 +31,6 @@ const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
   { key: "jewelry", label: "Jewellery", categories: ["necklace", "ring", "bracelet", "bangle"] },
   { key: "accessories", label: "Accessories", categories: ["accessory", "other"] },
 ];
-
-// The cabinet scene needs room to breathe; phones and small tablets keep the rails.
-const WIDE_QUERY = "(min-width: 1024px)";
-const subscribeWide = (cb: () => void) => { const m = window.matchMedia(WIDE_QUERY); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
-const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => false);
 
 // What to search for, per cabinet, and the category a bought piece would be treated as.
 const FIND: Record<Cabinet, { title: string; term: string; category: ClothingCategory }> = {
