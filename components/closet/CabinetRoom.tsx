@@ -66,6 +66,8 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
   const [width, setWidth] = useState(1300);
   const [focus, setFocus] = useState<Cabinet | null>(null);
   const [pos, setPos] = useState(START_POS);
+  const [jumper, setJumper] = useState<number | null>(null);
+  const jumpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const drag = useRef<{ x: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
 
@@ -106,7 +108,10 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
 
   const slide = (dir: -1 | 1) => {
     setFocus(null);
+    setJumper(wrap(dir > 0 ? pos - 1 : pos + 4)); // the one cabinet that goes round the back
     setPos((p) => wrap(p + dir));
+    if (jumpTimer.current) clearTimeout(jumpTimer.current);
+    jumpTimer.current = setTimeout(() => setJumper(null), 80);
   };
 
   // A cabinet peeking from the edge slides in towards the middle.
@@ -190,6 +195,7 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
       ["--s" as string]: open ? 1.04 : slot.s,
       ["--h" as string]: `${open ? Math.min(OPEN_MAX, Math.max(OPEN_MIN, HEAD + Math.ceil(list.length / 2) * ROW)) : h}px`,
       opacity: slot.visible ? undefined : 0,
+      ...(jumper === idx ? { transition: "none" } : null),
       visibility: slot.visible ? "visible" : "hidden",
       zIndex: open ? 5 : slot.near ? 2 : 1,
     } as React.CSSProperties;
@@ -288,11 +294,6 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
       {/* one strip: swipe, drag or use these to bring more cabinets round */}
       <button type="button" onClick={() => slide(-1)} aria-label={`Slide the cabinets right${hereLeft ? `: ${hereLeft} comes into view` : ""}`} className="cab-arrow cab-arrow-l"><ChevronLeft className="w-5 h-5" /></button>
       <button type="button" onClick={() => slide(1)} aria-label={`Slide the cabinets left${hereRight ? `: ${hereRight} comes into view` : ""}`} className="cab-arrow cab-arrow-r"><ChevronRight className="w-5 h-5" /></button>
-      <div className="cab-dots" role="group" aria-label="Cabinet pages">
-        {Array.from({ length: N }, (_, i) => (
-          <button key={i} type="button" onClick={() => { setFocus(null); setPos(i); }} aria-label={`Show ${TITLES[ORDER[i]].title} to ${TITLES[ORDER[wrap(i + 3)]].title}`} aria-current={pos === i} className={`cab-dot ${pos === i ? "cab-dot-on" : ""}`} />
-        ))}
-      </div>
       <button type="button" className={`closet-action cab-back ${focus ? "cab-back-on" : ""}`} onClick={() => setFocus(null)} tabIndex={focus ? 0 : -1}>← Back to the room</button>
     </section>
   );
