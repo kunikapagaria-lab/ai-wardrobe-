@@ -1,11 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { LayoutGrid, Rows3, Plus, DoorOpen } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { toast } from "@/lib/toast";
-import { applySelection, matchesColor, podiumRank, zoneOf } from "@/lib/closet";
+import { cabinetOf, applySelection, matchesColor, podiumRank, zoneOf } from "@/lib/closet";
 import { computePaletteInsights } from "@/lib/palette";
 import { confirm } from "@/lib/confirm";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -16,10 +15,13 @@ import { SwatchBar } from "./SwatchBar";
 import { LooksWall } from "./LooksWall";
 import { PlannerWall } from "./PlannerWall";
 import { CabinetRoom } from "./CabinetRoom";
+import { FindToBuyPanel } from "./FindToBuyPanel";
+import { TRY_PREFIX, isTryOn } from "./OutfitStage";
+import type { ProductMatch } from "@/lib/serpapi";
 import { Runway } from "./Runway";
-import { useCanvasSeed } from "@/store/canvas-seed";
 import { useUploadQueue } from "@/store/upload-queue";
-import type { ClothingItem, PlannedOutfit } from "@/types";
+import type { ClothingCategory, ClothingItem, PlannedOutfit } from "@/types";
+import type { Cabinet } from "@/lib/closet";
 
 const SHELF_GROUPS: { key: string; label: string; categories: string[] }[] = [
   { key: "shoes", label: "Shoes", categories: ["shoes"] },
@@ -33,6 +35,16 @@ const WIDE_QUERY = "(min-width: 1024px)";
 const subscribeWide = (cb: () => void) => { const m = window.matchMedia(WIDE_QUERY); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
 const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => false);
 
+// What to search for, per cabinet, and the category a bought piece would be treated as.
+const FIND: Record<Cabinet, { title: string; term: string; category: ClothingCategory }> = {
+  top: { title: "Tops", term: "top", category: "top" },
+  dress: { title: "Dresses", term: "dress", category: "dress" },
+  outerwear: { title: "Outerwear", term: "jacket", category: "outerwear" },
+  bottom: { title: "Bottoms", term: "trousers", category: "bottom" },
+  shoes: { title: "Shoes", term: "shoes", category: "shoes" },
+  acc: { title: "Bags & Jewellery", term: "handbag", category: "bag" },
+};
+
 export function ClosetRoom({ initialColor = null }: { initialColor?: string | null }) {
   const { items, loading, fetchAll, saveOutfit, planOutfit, removePlannedOutfit, plannedOutfits, savedOutfits } = useWardrobeStore();
   const [selected, setSelected] = useState<ClothingItem[]>([]);
@@ -43,8 +55,8 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
   const [saving, setSaving] = useState(false);
   const [styling, setStyling] = useState(false);
   const [note, setNote] = useState<StyleNote | null>(null);
-  const router = useRouter();
   const openUpload = useUploadQueue((s) => s.openPanel);
+  const [findFor, setFindFor] = useState<Cabinet | null>(null);
   const [colorFilter, setColorFilter] = useState<string | null>(initialColor);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
@@ -73,10 +85,43 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
     setSelected((prev) => applySelection(prev, item));
   };
 
+  // A shop product put on the podium to see how it pairs. It looks like a piece but isn't owned.
+  const tryOn = (p: ProductMatch, category: ClothingCategory) => {
+    const now = new Date().toISOString();
+    const ghost: ClothingItem = {
+      id: `${TRY_PREFIX}${p.shopUrl}`,
+      user_id: "",
+      photo_url: p.image,
+      name: p.title?.slice(0, 40) ?? "To buy",
+      tags: { category, colors: [], style: [], occasion: [], season: [], confidence: 1 },
+      is_favorite: false,
+      wear_count: 0,
+      created_at: now,
+      updated_at: now,
+    };
+    setNote(null);
+    setSelected((prev) => applySelection(prev.filter((x) => !(isTryOn(x) && cabinetOf(x) === cabinetOf(ghost))), ghost));
+    toast.success("On the podium — drag it around to see how it sits");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const ownedIds = () => pieces.filter((p) => !isTryOn(p)).map((p) => p.id);
+  const warnGhost = () => { if (pieces.some(isTryOn)) toast.show("The piece you're trying on isn't in your closet, so it isn't saved — add it to your wishlist instead."); };
+
+  const findQuery = (k: Cabinet) => {
+    const mine = items;
+    const color = swatches[0]?.label;
+    const styles = new Map<string, number>();
+    mine.forEach((i) => i.tags.style.forEach((s) => styles.set(s, (styles.get(s) ?? 0) + 1)));
+    const style = [...styles.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    return ["women's", color, style, FIND[k].term].filter(Boolean).join(" ");
+  };
+
   const handleSave = async () => {
+    warnGhost();
     setSaving(true);
     try {
-      await saveOutfit({ item_ids: pieces.map((p) => p.id), occasion: "casual" });
+      await saveOutfit({ item_ids: ownedIds(), occasion: "casual" });
       toast.success("Outfit saved — find it under Style AI → Saved outfits");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't save the outfit");
@@ -97,7 +142,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
       if (!ok) return;
     }
     try {
-      await planOutfit(date, pieces.map((p) => p.id), "casual");
+      await planOutfit(date, ownedIds(), "casual");
       toast.success(`Planned for ${new Date(date + "T00:00").toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })} — see Calendar`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't plan the outfit");
@@ -114,11 +159,6 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
     }
   };
 
-  const handleCanvas = () => {
-    useCanvasSeed.getState().stage(pieces);
-    router.push("/canvas");
-  };
-
   const handleStyle = async () => {
     if (pieces.length === 0) return;
     setStyling(true);
@@ -126,7 +166,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
       const res = await fetch("/api/complete-outfit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wardrobe: items, anchor_ids: pieces.map((p) => p.id) }),
+        body: JSON.stringify({ wardrobe: items, anchor_ids: ownedIds() }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data) throw new Error(data?.error ?? "Couldn't style this outfit — please try again.");
@@ -180,7 +220,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
           <SwatchBar swatches={swatches} active={colorFilter} onChange={setColorFilter} />
           {cabinets ? (
             <>
-              <CabinetRoom items={items} selectedIds={selectedIds} onToggle={toggle} pieces={pieces} isDimmed={isDimmed} onAdd={openUpload} />
+              <CabinetRoom items={items} selectedIds={selectedIds} onToggle={toggle} pieces={pieces} isDimmed={isDimmed} onAdd={openUpload} onFind={setFindFor} />
               <div className="closet-podium-row">
                 <Podium
                   pieces={pieces}
@@ -191,7 +231,6 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
                   onWear={handleWear}
                   onDismissNote={() => setNote(null)}
                   onRemove={toggle}
-                  onCanvas={handleCanvas}
                   onClear={() => { setSelected([]); setNote(null); }}
                   onSave={handleSave}
                   controlsOnly
@@ -211,7 +250,6 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
                 onWear={handleWear}
                 onDismissNote={() => setNote(null)}
                 onRemove={toggle}
-                onCanvas={handleCanvas}
                 onClear={() => { setSelected([]); setNote(null); }}
                 onSave={handleSave}
               />
@@ -231,6 +269,15 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
           <LooksWall outfits={savedOutfits} items={items} onPlace={(pcs) => { setNote(null); setSelected(pcs); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
         </div>
       )}
+      <FindToBuyPanel
+        open={findFor !== null}
+        onClose={() => setFindFor(null)}
+        title={FIND[findFor ?? "top"].title}
+        category={FIND[findFor ?? "top"].category}
+        initialQuery={findQuery(findFor ?? "top")}
+        colors={swatches.slice(0, 2).map((x) => x.label)}
+        onTry={tryOn}
+      />
     </div>
   );
 }

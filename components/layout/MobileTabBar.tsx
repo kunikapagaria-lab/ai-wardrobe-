@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 // Room-based navigation for phones: the four places you actually go. Each tab
 // also claims the pages that belong to it, so the right one stays lit.
 const TABS = [
-  { href: "/closet", label: "Closet", icon: Shirt, also: ["/wardrobe", "/shop", "/canvas", "/try-on"] },
+  { href: "/closet", label: "Closet", icon: Shirt, also: ["/wardrobe", "/shop", "/try-on"] },
   { href: "/outfits", label: "Style", icon: Sparkles, also: [] as string[] },
   { href: "/calendar", label: "Calendar", icon: CalendarDays, also: [] as string[] },
   { href: "/insights", label: "Insights", icon: ChartNoAxesColumn, also: ["/palette", "/profile"] },

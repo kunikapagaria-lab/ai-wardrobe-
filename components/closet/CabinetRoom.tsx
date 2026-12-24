@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, ShoppingBag } from "lucide-react";
 import { OutfitStage } from "./OutfitStage";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import { cabinetOf, type Cabinet } from "@/lib/closet";
@@ -54,9 +54,10 @@ interface Props {
   pieces: ClothingItem[];
   isDimmed?: (item: ClothingItem) => boolean;
   onAdd: () => void;
+  onFind?: (cabinet: Cabinet) => void;
 }
 
-export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, onAdd }: Props) {
+export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, onAdd, onFind }: Props) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -107,6 +108,13 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
     setPos((p) => Math.max(0, Math.min(MAX_POS, p + dir)));
   };
 
+  // A cabinet peeking from the edge slides in; if the strip can't go any further (the first and
+  // last cabinets), open it right where it is instead.
+  const bring = (dir: -1 | 1, key: Cabinet) => {
+    if (Math.max(0, Math.min(MAX_POS, pos + dir)) === pos) setFocus(key);
+    else slide(dir);
+  };
+
   // Swipe / drag the strip sideways. Vertical movement is left to the page (touch-action: pan-y).
   const onPointerDown = (e: React.PointerEvent) => {
     if (focus || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -127,14 +135,34 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
       setTimeout(() => { suppressClick.current = false; }, 0);
     }
   };
-  const lastWheel = useRef(0);
-  const onWheel = (e: React.WheelEvent) => {
-    if (focus || Math.abs(e.deltaX) < 30 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return; // sideways trackpad swipes only
-    const now = Date.now();
-    if (now - lastWheel.current < 600) return;
-    lastWheel.current = now;
-    slide(e.deltaX > 0 ? 1 : -1);
-  };
+  // Two-finger trackpad swipes arrive as a stream of small deltaX wheel events. Add them up,
+  // slide once the total is big enough, then ignore the tail of the same swipe. A native,
+  // non-passive listener lets us stop the browser treating the swipe as "go back a page".
+  const latest = useRef({ slide, focus });
+  useEffect(() => { latest.current = { slide, focus }; });
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    let acc = 0, lastAt = 0, lockUntil = 0;
+    const onWheelNative = (e: WheelEvent) => {
+      const dx = e.shiftKey && e.deltaX === 0 ? e.deltaY : e.deltaX;
+      if (latest.current.focus || Math.abs(dx) <= Math.abs(e.deltaY) && !e.shiftKey) return; // vertical scrolling stays with the page
+      if (Math.abs(dx) < 1) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now < lockUntil) { lockUntil = now + 220; return; } // still the same swipe's momentum
+      if (now - lastAt > 160) acc = 0;
+      lastAt = now;
+      acc += dx;
+      if (Math.abs(acc) > 70) {
+        latest.current.slide(acc > 0 ? 1 : -1);
+        acc = 0;
+        lockUntil = now + 450;
+      }
+    };
+    el.addEventListener("wheel", onWheelNative, { passive: false });
+    return () => el.removeEventListener("wheel", onWheelNative);
+  }, []);
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (focus || (e.target as HTMLElement).closest("input,select,textarea")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); slide(1); }
@@ -170,17 +198,22 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
         role="group"
         aria-label={`${title} cabinet, ${list.length} pieces`}
         aria-hidden={!slot.visible}
-        onClick={() => { if (!open && !slot.near && slot.visible) slide(side === -1 ? -1 : 1); }}
+        onClick={() => { if (!open && !slot.near && slot.visible) bring(side === -1 ? -1 : 1, key); }}
       >
         <div className="cab-wall" aria-hidden="true" />
-        <button type="button" className="cab-title" tabIndex={slot.visible ? 0 : -1} onClick={(e) => { e.stopPropagation(); if (!slot.near && !open) slide(side === -1 ? -1 : 1); else setFocus(open ? null : key); }} aria-expanded={open} aria-label={slot.near || open ? `${open ? "Close" : "Open"} the ${title} cabinet` : `Bring the ${title} cabinet forward`}>
+        <button type="button" className="cab-title" tabIndex={slot.visible ? 0 : -1} onClick={(e) => { e.stopPropagation(); if (!slot.near && !open) bring(side === -1 ? -1 : 1, key); else setFocus(open ? null : key); }} aria-expanded={open} aria-label={slot.near || open ? `${open ? "Close" : "Open"} the ${title} cabinet` : `Bring the ${title} cabinet forward`}>
           {title}<small>{list.length} piece{list.length === 1 ? "" : "s"}</small>
         </button>
         <div className="cab-rail" aria-hidden="true" />
+        {onFind && list.length <= 2 && (
+          <button type="button" className="cab-find" tabIndex={slot.near || open ? 0 : -1} onClick={(e) => { e.stopPropagation(); onFind(key); }}>
+            <ShoppingBag className="w-3.5 h-3.5" /> {list.length === 0 ? "Find one to buy" : "Find more to buy"}
+          </button>
+        )}
         {list.length === 0 ? (
           <button type="button" className="cab-add" onClick={(e) => { e.stopPropagation(); onAdd(); }}><Plus className="w-4 h-4" /> {empty}</button>
         ) : (
-          <div className="cab-inside" onClick={() => { if (slot.near && !open) setFocus(key); }}>
+          <div className={`cab-inside ${onFind && list.length <= 2 ? "cab-has-find" : ""}`} onClick={() => { if (slot.near && !open) setFocus(key); }}>
             {shown.map((item) => {
               const label = item.name || CATEGORY_LABELS[item.tags.category] || item.tags.category;
               const sel = selectedIds.has(item.id);
@@ -227,7 +260,6 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={() => { drag.current = null; }}
-      onWheel={onWheel}
       onKeyDown={onKeyDown}
       onClickCapture={(e) => { if (suppressClick.current) { e.stopPropagation(); e.preventDefault(); } }}
       onClick={(e) => { if (focus && !(e.target as HTMLElement).closest(".cab-panel")) setFocus(null); }}
@@ -240,7 +272,7 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
                 <div className="cab-cone" aria-hidden="true" />
                 <div className="cab-glow" aria-hidden="true" />
                 <div className="cab-disc" aria-hidden="true" />
-                <div className="cab-outfit"><OutfitStage pieces={pieces} animate={!reduce} /></div>
+                <div className="cab-outfit"><OutfitStage pieces={pieces} animate={!reduce} draggable /></div>
                 {pieces.length === 0 && <p className="cab-empty">Open a cabinet and tap a piece to dress the podium.</p>}
               </div>
               {ORDER.map((k, i) => renderCabinet(k, i))}

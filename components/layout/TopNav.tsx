@@ -2,13 +2,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Home, Shirt, Sparkles, CalendarDays, User, Palette, ShoppingBag, Layers, LogIn, ChevronDown, DoorOpen, ChartNoAxesColumn } from "lucide-react";
+import { Home, Shirt, Sparkles, CalendarDays, User, Palette, ShoppingBag, LogIn, ChevronDown, DoorOpen, ChartNoAxesColumn } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/Logo";
-import { createClient } from "@/lib/supabase/client";
-import { useWardrobeStore } from "@/store/wardrobe";
-import { toast } from "@/lib/toast";
-import { PENDING_LOOK_KEY, type CanvasItem } from "@/components/shop/CanvasWorkspace";
 
 type NavItem = { href: string; label: string; icon: typeof Home; secondary?: boolean };
 
@@ -29,69 +25,12 @@ export const LOGGED_IN_NAV: NavItem[] = [
   { href: "/insights", label: "Insights", icon: ChartNoAxesColumn, secondary: true },
   { href: "/palette", label: "Palette", icon: Palette, secondary: true },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
-  { href: "/canvas", label: "Canvas", icon: Layers },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/profile", label: "Profile", icon: User, secondary: true },
 ];
 
-// Guards against the effect below running twice at once (React dev double-mount,
-// fast remounts) and both runs saving the same stored look.
-let pendingLookInFlight = false;
-
-function usePendingLookAutoSave() {
-  const saveCanvasLook = useWardrobeStore((s) => s.saveCanvasLook);
-
-  useEffect(() => {
-    const raw = localStorage.getItem(PENDING_LOOK_KEY);
-    if (!raw || pendingLookInFlight) return;
-
-    let items: CanvasItem[];
-    try {
-      items = JSON.parse(raw);
-      if (!Array.isArray(items) || items.length === 0) {
-        localStorage.removeItem(PENDING_LOOK_KEY);
-        return;
-      }
-    } catch {
-      localStorage.removeItem(PENDING_LOOK_KEY);
-      return;
-    }
-
-    pendingLookInFlight = true;
-    (async () => {
-      try {
-      // A look saved while signed out waits here until a session actually
-      // exists — only then do we consume it, so it survives the brief window
-      // between the save click and the auto-login redirect completing. A
-      // network failure here must not become an unhandled rejection — this
-      // runs unattended on every mount, with nothing else to catch it.
-      const supabase = createClient();
-      let user: Awaited<ReturnType<typeof supabase.auth.getUser>>["data"]["user"];
-      try {
-        user = (await supabase.auth.getUser()).data.user;
-      } catch {
-        return; // leave the pending look in place — retry on a later mount
-      }
-      if (!user) return;
-
-      localStorage.removeItem(PENDING_LOOK_KEY);
-      try {
-        await saveCanvasLook(items);
-        toast.success("Your canvas look was saved");
-      } catch {
-        toast.error("Couldn't save your canvas look");
-      }
-      } finally {
-        pendingLookInFlight = false;
-      }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-}
-
 export function TopNav({ isLoggedIn }: { isLoggedIn: boolean }) {
   const pathname = usePathname();
-  usePendingLookAutoSave();
   const NAV = isLoggedIn ? LOGGED_IN_NAV : LOGGED_OUT_NAV;
   const moreItems = NAV.filter((n) => n.secondary);
   const [moreOpen, setMoreOpen] = useState(false);

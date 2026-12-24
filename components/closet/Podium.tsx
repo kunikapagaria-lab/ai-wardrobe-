@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import { useState } from "react";
-import { Bookmark, Shirt, X, Loader2, Wand2, CalendarPlus, Layers } from "lucide-react";
+import { Bookmark, Shirt, X, Loader2, Wand2, CalendarPlus } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import { OutfitStage } from "./OutfitStage";
 import type { ClothingItem } from "@/types";
@@ -23,7 +23,6 @@ interface Props {
   onDismissNote: () => void;
   onRemove: (item: ClothingItem) => void;
   onClear: () => void;
-  onCanvas: () => void;
   onSave: () => void;
   /** The 3D cabinet scene already draws the podium; render only chips, actions and notes. */
   controlsOnly?: boolean;
@@ -34,7 +33,7 @@ const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismissNote, onRemove, onClear, onCanvas, onSave, controlsOnly }: Props) {
+export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismissNote, onRemove, onClear, onSave, controlsOnly }: Props) {
   const reduce = useReducedMotion();
   const [wearOpen, setWearOpen] = useState(false);
   const [wearDate, setWearDate] = useState(todayISO);
@@ -62,7 +61,7 @@ export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismi
         <div className="closet-podium-shadow" aria-hidden="true" />
 
         <div className="closet-display" aria-live="polite">
-          <OutfitStage pieces={pieces} animate={!reduce} />
+          <OutfitStage pieces={pieces} animate={!reduce} draggable />
           {pieces.length === 0 && (
             <p className="closet-empty">Tap any garment on the rails to place it here.</p>
           )}
@@ -108,9 +107,6 @@ export function Podium({ pieces, saving, styling, note, onStyle, onWear, onDismi
         </Link>
         <button type="button" onClick={() => setWearOpen((o) => !o)} disabled={pieces.length === 0} aria-expanded={wearOpen} className="closet-action">
           <CalendarPlus className="w-4 h-4" /> Wear on…
-        </button>
-        <button type="button" onClick={onCanvas} disabled={pieces.length === 0} className="closet-action">
-          <Layers className="w-4 h-4" /> Open in Canvas
         </button>
         <button type="button" onClick={onClear} disabled={pieces.length === 0} className="closet-action">
           Clear

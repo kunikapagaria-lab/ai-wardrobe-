@@ -14,7 +14,6 @@ export function Footer() {
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
           <Link href="/" className="hover:underline">Home</Link>
-          <Link href="/canvas" className="hover:underline">Canvas</Link>
           <Link href="/privacy" className="hover:underline">Privacy</Link>
         </nav>
       </div>

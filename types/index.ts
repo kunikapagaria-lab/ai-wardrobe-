@@ -122,23 +122,6 @@ export interface WishlistItem {
   created_at: string;
 }
 
-export interface CanvasLookItem {
-  id: string;
-  x: number;
-  y: number;
-  image: string;
-  shopUrl: string;
-  title?: string;
-}
-
-export interface CanvasLook {
-  id: string;
-  user_id: string;
-  name: string | null;
-  items: CanvasLookItem[];
-  created_at: string;
-}
-
 export interface UserBodyProfile {
   id: string;
   user_id: string;

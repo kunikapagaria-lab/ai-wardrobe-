@@ -500,6 +500,9 @@ body {
 /* Layered outfit (podium + runway minis) */
 .closet-outfit { position: relative; margin: 0 auto; isolation: isolate; }
 .closet-op { position: absolute; filter: drop-shadow(0 0 0.6px rgba(70, 45, 20, 0.7)) drop-shadow(0 8px 7px rgba(60, 35, 10, 0.3)); }
+.closet-op-drag { cursor: grab; touch-action: none; user-select: none; }
+.closet-op-drag.is-lifted { cursor: grabbing; filter: drop-shadow(0 0 0.6px rgba(70,45,20,.7)) drop-shadow(0 16px 14px rgba(60,35,10,.35)); }
+.closet-op-ghost { outline: 2px dashed var(--primary); outline-offset: 2px; border-radius: 10px; opacity: .92; }
 .closet-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; padding: 0; list-style: none; }
 .closet-chip-piece { display: inline-flex; align-items: center; gap: 5px; max-width: 150px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; text-transform: capitalize; }
 .closet-chip-piece:hover { border-color: var(--danger); color: var(--danger); }
@@ -566,8 +569,11 @@ body {
 .cab-tile-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; font-weight: 600; color: var(--text-secondary); line-height: 1.2; margin: 3px 0 4px; }
 .cab-sel .cab-tile-img { opacity: 0.4; }
 .cab-badge { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; background: var(--primary); color: #fff; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.cab-find { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--primary); background: #fff; color: var(--primary-dark); font-size: 12px; font-weight: 700; cursor: pointer; }
+.cab-find:hover { background: var(--primary-light); }
+.cab-inside.cab-has-find { bottom: 60px; }
 .cab-more { grid-column: 1 / -1; background: none; border: 0; font-size: 11px; font-weight: 700; color: var(--primary-dark); cursor: pointer; padding: 4px 0; pointer-events: auto; }
-.cab-add { position: absolute; inset: 88px 18px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px dashed var(--primary); border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--primary-dark); background: rgba(255,255,255,0.4); cursor: pointer; }
+.cab-add { position: absolute; inset: 88px 18px 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px dashed var(--primary); border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--primary-dark); background: rgba(255,255,255,0.4); cursor: pointer; }
 .cab-away { opacity: 0.35; }
 .cab-away:hover { opacity: 0.7; }
 .cab-arrow { position: absolute; z-index: 4; top: 46%; width: 44px; height: 44px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(60,35,10,0.18); cursor: pointer; }

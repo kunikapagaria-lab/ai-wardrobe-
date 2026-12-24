@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { slotOf, type Slot } from "@/lib/closet";
 import type { ClothingItem } from "@/types";
@@ -28,9 +29,9 @@ export function layoutOutfit(pieces: ClothingItem[]): Placed[] {
   const jewels = by("jewelry");
   const accessories = by("accessory");
 
-  // Outerwear next to a top or dress would hide it, so it hangs to the side at a distance
+  // Outerwear over a top, dress or trousers would hide them, so it hangs to the side at a distance
   // and the worn pieces move over and shrink a little to make room. Alone, it stays centred.
-  const apart = !!outer && !!(top || full);
+  const apart = !!outer && !!(top || full || bottom);
   const bx = apart ? 38 : 0; // body block offset
   const k = apart ? 0.76 : 1; // body block scale
 
@@ -64,24 +65,63 @@ interface Props {
   scale?: number;
   animate?: boolean;
   priority?: boolean;
+  /** Let each piece be dragged to a new spot. They start where layoutOutfit puts them. */
+  draggable?: boolean;
 }
 
-export function OutfitStage({ pieces, scale = 1, animate = false }: Props) {
+/** Pieces that are shop products being tried on (not owned) carry an id starting with this. */
+export const TRY_PREFIX = "try:";
+export const isTryOn = (item: ClothingItem) => item.id.startsWith(TRY_PREFIX);
+
+export function OutfitStage({ pieces, scale = 1, animate = false, draggable = false }: Props) {
   const placed = layoutOutfit(pieces);
+  // Drag offsets belong to one particular set of pieces; a different set re-flows the layout, so start fresh.
+  const sig = pieces.map((p) => p.id).join("|");
+  const [moved, setMoved] = useState<{ sig: string; offs: Record<string, { x: number; y: number }> }>({ sig, offs: {} });
+  const offs = moved.sig === sig ? moved.offs : {};
+  const drag = useRef<{ id: string; sx: number; sy: number; ox: number; oy: number; k: number } | null>(null);
+  const [lifted, setLifted] = useState<string | null>(null);
+
+  const down = (e: React.PointerEvent<HTMLElement>, id: string, w: number) => {
+    if (!draggable) return;
+    e.preventDefault();
+    e.stopPropagation(); // dragging a piece must not slide the cabinet strip
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const real = e.currentTarget.getBoundingClientRect().width; // true on-screen size, whatever 3D scaling is applied
+    const o = offs[id] ?? { x: 0, y: 0 };
+    drag.current = { id, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, k: real > 0 ? real / (w * scale) : 1 };
+    setLifted(id);
+  };
+  const move = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const x = d.ox + (e.clientX - d.sx) / d.k;
+    const y = d.oy + (e.clientY - d.sy) / d.k;
+    setMoved((m) => ({ sig, offs: { ...(m.sig === sig ? m.offs : {}), [d.id]: { x, y } } }));
+  };
+  const up = () => { drag.current = null; setLifted(null); };
 
   return (
     <div className="closet-outfit" style={{ width: STAGE_W * scale, height: STAGE_H * scale }}>
       <AnimatePresence initial={false}>
         {placed.map(({ item, top, h, w, x, z }) => {
-          const style = { left: (STAGE_W / 2 + x - w / 2) * scale, top: top * scale, width: w * scale, height: h * scale, zIndex: z };
+          const o = offs[item.id] ?? { x: 0, y: 0 };
+          const ghost = isTryOn(item);
+          const style = { left: (STAGE_W / 2 + x - w / 2 + o.x) * scale, top: (top + o.y) * scale, width: w * scale, height: h * scale, zIndex: lifted === item.id ? 90 : z };
+          const cls = `closet-op${draggable ? " closet-op-drag" : ""}${ghost ? " closet-op-ghost" : ""}${lifted === item.id ? " is-lifted" : ""}`;
+          const src = item.thumbnail_url ?? item.photo_url;
           const img = (
-            <Image src={item.thumbnail_url ?? item.photo_url} alt={item.name ?? item.tags.category} fill sizes="200px" className="object-contain" />
+            // eslint-disable-next-line @next/next/no-img-element -- shop products come from arbitrary retailer CDNs
+            ghost ? <img src={src} alt={item.name ?? item.tags.category} draggable={false} className="w-full h-full object-contain" /> :
+            <Image src={src} alt={item.name ?? item.tags.category} fill sizes="200px" draggable={false} className="object-contain" />
           );
+          const handlers = draggable ? { onPointerDown: (e: React.PointerEvent<HTMLElement>) => down(e, item.id, w), onPointerMove: move, onPointerUp: up, onPointerCancel: up } : {};
           return animate ? (
             <motion.div
               key={item.id}
-              className="closet-op"
+              className={cls}
               style={style}
+              {...handlers}
               initial={{ opacity: 0, y: 30, scale: 0.85 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -16, scale: 0.9 }}
@@ -90,7 +130,7 @@ export function OutfitStage({ pieces, scale = 1, animate = false }: Props) {
               {img}
             </motion.div>
           ) : (
-            <div key={item.id} className="closet-op" style={style}>{img}</div>
+            <div key={item.id} className={cls} style={style} {...handlers}>{img}</div>
           );
         })}
       </AnimatePresence>

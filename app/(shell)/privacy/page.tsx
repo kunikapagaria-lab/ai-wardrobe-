@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2 className="font-semibold mb-1" style={{ color: "var(--text)" }}>Removing your data</h2>
-          <p>Delete any item, look or saved canvas from inside the app. Deleting an item also removes its photo from storage.</p>
+          <p>Delete any item or saved outfit from inside the app. Deleting an item also removes its photo from storage.</p>
         </section>
       </div>
     </div>

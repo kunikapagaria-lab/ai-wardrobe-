@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { OutfitStage } from "@/components/closet/OutfitStage";
 import { ChevronLeft, ChevronRight, X, Sparkles } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { cn } from "@/lib/utils";
@@ -155,7 +156,11 @@ export default function CalendarPage() {
 
           {/* Planned items */}
           {selectedItems.length > 0 ? (
-            <div className="flex flex-wrap gap-2 mb-4">
+            <>
+            <div className="flex justify-center mb-3">
+              <OutfitStage pieces={selectedItems} scale={0.85} animate />
+            </div>
+            <div className="flex flex-wrap justify-center gap-2 mb-4">
               {selectedItems.map((item) => (
                 <div key={item.id} className="relative w-16 group">
                   <div className="relative rounded-xl border overflow-hidden bg-[var(--background)]" style={{ aspectRatio: "1/1.2", borderColor: "var(--border)" }}>
@@ -174,6 +179,7 @@ export default function CalendarPage() {
                 </div>
               ))}
             </div>
+            </>
           ) : (
             <p className="text-sm mb-4" style={{ color: "var(--text-muted)" }}>No outfit planned</p>
           )}

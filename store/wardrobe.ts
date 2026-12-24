@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPhoto, uploadBase64, deletePhoto } from "@/lib/supabase/storage";
-import type { ClothingItem, OutfitPhoto, SavedOutfit, PlannedOutfit, ShoppingSuggestion, WishlistItem, CanvasLook, CanvasLookItem, UserBodyProfile, VirtualTryOnRender } from "@/types";
+import type { ClothingItem, OutfitPhoto, SavedOutfit, PlannedOutfit, ShoppingSuggestion, WishlistItem, UserBodyProfile, VirtualTryOnRender } from "@/types";
 
 interface WardrobeState {
   items: ClothingItem[];
@@ -10,7 +10,6 @@ interface WardrobeState {
   savedOutfits: SavedOutfit[];
   plannedOutfits: PlannedOutfit[];
   wishlistItems: WishlistItem[];
-  canvasLooks: CanvasLook[];
   bodyProfile: UserBodyProfile | null;
   tryOnRenders: VirtualTryOnRender[];
   /** True until the first fetchAll finishes — pages show skeletons (not "0" counts) meanwhile. */
@@ -50,10 +49,6 @@ interface WardrobeState {
   saveToWishlist: (suggestion: ShoppingSuggestion) => Promise<boolean>;
   removeFromWishlist: (id: string) => Promise<void>;
 
-  // Canvas looks
-  /** Resolves false (and saves nothing) if an identical look is already saved or being saved. */
-  saveCanvasLook: (items: CanvasLookItem[], name?: string) => Promise<boolean>;
-  removeCanvasLook: (id: string) => Promise<void>;
 }
 
 // Keys of saves currently in flight. A second identical call arriving before
@@ -61,9 +56,6 @@ interface WardrobeState {
 // result in state yet, so it is rejected here instead.
 const inFlight = new Set<string>();
 
-function lookKey(items: CanvasLookItem[]): string {
-  return items.map((i) => `${i.shopUrl}@${Math.round(i.x)},${Math.round(i.y)}`).sort().join("|");
-}
 
 // Items used to be saved with no name at all, so every card fell back to a bare
 // category label. Derive a readable default ("Cream Top") from the AI tags.
@@ -102,7 +94,6 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
   savedOutfits: [],
   plannedOutfits: [],
   wishlistItems: [],
-  canvasLooks: [],
   bodyProfile: null,
   tryOnRenders: [],
   loading: true,
@@ -117,7 +108,7 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
     const user = await getUserSafe(supabase);
     if (!user) { set({ loading: false }); return; }
 
-    const [items, photos, saved, planned, wishlist, profile, renders, looks] = await Promise.all([
+    const [items, photos, saved, planned, wishlist, profile, renders] = await Promise.all([
       supabase.from("clothing_items").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("outfit_photos").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("saved_outfits").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
@@ -125,7 +116,6 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
       supabase.from("wishlist_items").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("user_body_profiles").select("*").eq("user_id", user.id).single(),
       supabase.from("virtual_tryon_renders").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("canvas_looks").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
     ]);
 
     set({
@@ -136,7 +126,6 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
       wishlistItems: (wishlist.data ?? []) as WishlistItem[],
       bodyProfile: (profile.data as UserBodyProfile) || null,
       tryOnRenders: (renders.data ?? []) as VirtualTryOnRender[],
-      canvasLooks: (looks.data ?? []) as CanvasLook[],
       loading: false,
       hasLoaded: true,
     });
@@ -523,44 +512,6 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
     } finally {
       inFlight.delete(key);
     }
-  },
-
-  saveCanvasLook: async (items, name) => {
-    const key = `look:${lookKey(items)}`;
-    const exists = get().canvasLooks.some((l) => lookKey(l.items) === lookKey(items));
-    if (exists || inFlight.has(key)) return false;
-    inFlight.add(key);
-    try {
-      const supabase = createClient();
-      const user = await getUserSafe(supabase);
-      if (!user) throw new Error("Please sign in to save looks");
-      const { data, error } = await supabase
-        .from("canvas_looks")
-        .insert({
-          user_id: user.id,
-          name: name ?? null,
-          items: items.map(({ id, x, y, image, shopUrl, title }) => ({ id, x, y, image, shopUrl, title })),
-        })
-        .select().single();
-      if (error) {
-        // 42P01 / PGRST205: table missing because the schema.sql migration hasn't been run yet.
-        if (error.code === "42P01" || error.code === "PGRST205" || /canvas_looks/.test(error.message)) {
-          throw new Error("Saving looks isn't set up yet — the site owner still needs to run the latest database update.");
-        }
-        throw new Error(error.message);
-      }
-      set((s) => ({ canvasLooks: [data as CanvasLook, ...s.canvasLooks] }));
-      return true;
-    } finally {
-      inFlight.delete(key);
-    }
-  },
-
-  removeCanvasLook: async (id) => {
-    const supabase = createClient();
-    const { error } = await supabase.from("canvas_looks").delete().eq("id", id);
-    if (error) throw new Error(error.message);
-    set((s) => ({ canvasLooks: s.canvasLooks.filter((l) => l.id !== id) }));
   },
 
   removeFromWishlist: async (id) => {
