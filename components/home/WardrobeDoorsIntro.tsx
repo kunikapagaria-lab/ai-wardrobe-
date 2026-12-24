@@ -112,7 +112,7 @@ export function WardrobeDoorsIntro({ children }: { children: React.ReactNode }) 
             <div className="wardrobe-cupboard-foot wardrobe-cupboard-foot-left" />
             <div className="wardrobe-cupboard-foot wardrobe-cupboard-foot-right" />
           </div>
-          <span className={`wardrobe-stage-brand ${opening ? "wardrobe-stage-brand-fade" : ""}`}>WardrobeAI</span>
+          <span className={`wardrobe-stage-brand ${opening ? "wardrobe-stage-brand-fade" : ""}`}>Wardrobe</span>
         </div>
       )}
       {children}

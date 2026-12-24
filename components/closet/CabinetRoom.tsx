@@ -75,11 +75,20 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const measure = () => { const w = el.clientWidth; setWidth(w); setUnit(Math.min(1.12, Math.max(0.82, w / 1320))); };
+    // Also fit the screen height, so the whole podium disc stays visible on short laptop screens.
+    const measure = () => {
+      const w = el.clientWidth;
+      setWidth(w);
+      const byWidth = Math.min(1.12, Math.max(0.82, w / 1320));
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const byHeight = (window.innerHeight - top - 8) / SCENE_H;
+      setUnit(Math.max(0.6, Math.min(byWidth, byHeight)));
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener("resize", measure);
+    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
   }, []);
 
   useEffect(() => {
