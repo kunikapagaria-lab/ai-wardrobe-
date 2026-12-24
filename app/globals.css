@@ -525,48 +525,54 @@ body {
 .closet-day-x { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 999px; background: rgba(255,255,255,0.9); color: #A8452F; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .closet-day-x:hover { background: #fff; }
 
-/* ---------- Cabinet view: cabinets curve round the podium (wide screens) ---------- */
-.cab-wrap { position: relative; grid-column: 1 / -1; isolation: isolate; overflow: visible; }
-.cab-scene { position: absolute; top: 0; transform-origin: top left; }
-.cab-persp { position: absolute; inset: 0; perspective: 1500px; perspective-origin: 50% 38%; }
-.cab-camera { position: absolute; left: 50%; top: 52%; width: 0; height: 0; transform-style: preserve-3d; }
+/* ---------- Cabinet view: a close-up of the podium, cabinets slide in from the sides (wide screens) ---------- */
+/* Breaks out of the room card a little; the sides fade out where the frame ends. */
+.cab-wrap { position: relative; grid-column: 1 / -1; isolation: isolate; overflow-x: clip; width: min(calc(100vw - 56px), 1640px); left: 50%; transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); }
+.cab-scene { position: absolute; top: 0; left: 0; transform-origin: top left; }
+.cab-persp { position: absolute; inset: 0; perspective: 2200px; perspective-origin: 50% 42%; }
+.cab-camera { position: absolute; left: 50%; top: 440px; width: 0; height: 0; transform-style: preserve-3d; }
 .cab-stage { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; transition: transform 0.15s linear; }
 .cab-back { position: absolute; z-index: 6; left: 50%; top: 0; transform: translate(-50%, -6px); opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; }
 .cab-back-on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
 
-.cab-podium { position: absolute; left: -165px; top: -250px; width: 330px; height: 430px; transform: scale(1.14); transform-origin: 50% 85%; }
+.cab-podium { position: absolute; left: -165px; top: -250px; width: 330px; height: 430px; transform: scale(1.45); transform-origin: 50% 85%; }
 .cab-cone { position: absolute; left: 50%; top: -30px; width: 300px; height: 390px; transform: translateX(-50%); background: linear-gradient(to bottom, rgba(255,240,190,0.55), rgba(255,240,190,0)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); pointer-events: none; }
 .cab-glow { position: absolute; left: 50%; bottom: -4px; width: 430px; height: 110px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(190,140,80,0.45), transparent 70%); }
 .cab-disc { position: absolute; left: 50%; bottom: 24px; width: 290px; height: 64px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, #F3E1C0, #D2B07F); box-shadow: 0 16px 0 -2px #94602F, 0 30px 40px rgba(60,35,10,0.35); }
 .cab-outfit { position: absolute; left: 50%; bottom: 50px; width: 210px; height: 310px; margin-left: -105px; }
 .cab-empty { position: absolute; left: 0; right: 0; top: 130px; text-align: center; font-size: 13px; color: var(--text-muted); padding: 0 50px; }
 
-.cab-panel { position: absolute; width: 200px; height: var(--h); left: -100px; top: calc(var(--h) / -2);
+.cab-panel { position: absolute; width: 290px; height: var(--h); left: -145px; top: calc(var(--h) / -2);
   transform: translate3d(var(--x), var(--y), var(--z)) rotateY(var(--ry)) scale(var(--s, 1));
-  transition: transform 0.85s cubic-bezier(0.22, 0.8, 0.2, 1), height 0.85s cubic-bezier(0.22, 0.8, 0.2, 1), top 0.85s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.5s; }
-.cab-wall { position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(to bottom, #FBF3E2, #EBD8B7); border: 1px solid #DDC59C; box-shadow: 0 22px 34px rgba(80,50,20,0.28), inset 0 1px 0 rgba(255,255,255,0.85); transition: box-shadow 0.3s; }
-.cab-panel:not(.cab-open):hover .cab-wall { box-shadow: 0 26px 40px rgba(80,50,20,0.34), 0 0 0 2px rgba(143,90,50,0.35), inset 0 1px 0 rgba(255,255,255,0.85); }
-.cab-open .cab-wall { box-shadow: 0 30px 50px rgba(80,50,20,0.38), inset 0 1px 0 rgba(255,255,255,0.85); }
-.cab-title { position: absolute; left: 0; right: 0; top: 10px; background: none; border: 0; cursor: pointer; text-align: center; font-family: var(--font-display, Georgia, serif); font-size: 13.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #6E4421; }
-.cab-title small { display: block; letter-spacing: 0; text-transform: none; font-family: inherit; color: var(--text-muted); font-size: 11px; margin-top: 1px; }
+  transition: transform 0.85s cubic-bezier(0.22, 0.8, 0.2, 1), height 0.85s cubic-bezier(0.22, 0.8, 0.2, 1), top 0.85s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.6s, visibility 0s linear 0s; }
+.cab-peek { cursor: pointer; }
+.cab-wall { position: absolute; inset: 0; border-radius: 18px; background: linear-gradient(to bottom, #FBF3E2, #EBD8B7); border: 1px solid #DDC59C; box-shadow: 0 26px 40px rgba(80,50,20,0.28), inset 0 1px 0 rgba(255,255,255,0.85); transition: box-shadow 0.3s; }
+.cab-panel:not(.cab-open):hover .cab-wall { box-shadow: 0 30px 46px rgba(80,50,20,0.34), 0 0 0 2px rgba(143,90,50,0.35), inset 0 1px 0 rgba(255,255,255,0.85); }
+.cab-open .cab-wall { box-shadow: 0 34px 56px rgba(80,50,20,0.38), inset 0 1px 0 rgba(255,255,255,0.85); }
+.cab-title { position: absolute; left: 0; right: 0; top: 14px; background: none; border: 0; cursor: pointer; text-align: center; font-family: var(--font-display, Georgia, serif); font-size: 16px; letter-spacing: 0.16em; text-transform: uppercase; color: #6E4421; }
+.cab-title small { display: block; letter-spacing: 0; text-transform: none; font-family: inherit; color: var(--text-muted); font-size: 12px; margin-top: 2px; }
 .cab-title:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
-.cab-rail { position: absolute; left: 14px; right: 14px; top: 50px; height: 5px; border-radius: 999px; background: linear-gradient(#B88A5A, #7A5029); box-shadow: 0 4px 6px rgba(60,35,10,0.3); }
-.cab-inside { position: absolute; inset: 62px 10px 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 6px; align-content: start; overflow: hidden; cursor: pointer; scrollbar-width: thin; scrollbar-color: #C9A97F transparent; }
-.cab-open .cab-inside { overflow-y: auto; gap: 6px 8px; cursor: default; }
+.cab-rail { position: absolute; left: 20px; right: 20px; top: 62px; height: 6px; border-radius: 999px; background: linear-gradient(#B88A5A, #7A5029); box-shadow: 0 4px 6px rgba(60,35,10,0.3); }
+.cab-inside { position: absolute; inset: 78px 16px 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 10px; align-content: start; overflow: hidden; cursor: pointer; scrollbar-width: thin; scrollbar-color: #C9A97F transparent; }
+.cab-open .cab-inside { overflow-y: auto; gap: 8px 12px; cursor: default; }
 .cab-tile { position: relative; background: none; border: 0; padding: 2px 0 0; text-align: center; border-radius: 10px; pointer-events: none; }
 .cab-open .cab-tile { pointer-events: auto; cursor: pointer; }
-.cab-tile-img { position: relative; display: block; width: 100%; height: 76px; filter: drop-shadow(0 5px 4px rgba(60,35,10,0.3)); transition: transform 0.25s; }
-.cab-photo { border-radius: 6px; overflow: hidden; background: #fff; filter: none; box-shadow: 0 3px 6px rgba(60,35,10,0.25); }
-.cab-open .cab-tile-img { height: 110px; }
+.cab-tile-img { position: relative; display: block; width: 100%; height: 112px; filter: drop-shadow(0 6px 5px rgba(60,35,10,0.3)); transition: transform 0.25s; }
+.cab-photo { border-radius: 8px; overflow: hidden; background: #fff; filter: none; box-shadow: 0 3px 8px rgba(60,35,10,0.25); }
 .cab-open .cab-tile:hover .cab-tile-img { transform: translateY(-3px) scale(1.05); }
 .cab-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
-.cab-tile-name { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-secondary); line-height: 1.15; margin: 1px 0 3px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.cab-open .cab-tile-name { font-size: 11.5px; }
+.cab-tile-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; font-weight: 600; color: var(--text-secondary); line-height: 1.2; margin: 3px 0 4px; }
 .cab-sel .cab-tile-img { opacity: 0.4; }
-.cab-badge { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 8.5px; font-weight: 700; background: var(--primary); color: #fff; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
-.cab-more { grid-column: 1 / -1; background: none; border: 0; font-size: 10px; font-weight: 700; color: var(--primary-dark); cursor: pointer; padding: 2px 0; pointer-events: auto; }
-.cab-add { position: absolute; inset: 70px 14px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px dashed var(--primary); border-radius: 12px; font-size: 12px; font-weight: 600; color: var(--primary-dark); background: rgba(255,255,255,0.4); cursor: pointer; }
-.cab-away { opacity: 0.4; }
-.cab-away:hover { opacity: 0.75; }
+.cab-badge { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; background: var(--primary); color: #fff; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.cab-more { grid-column: 1 / -1; background: none; border: 0; font-size: 11px; font-weight: 700; color: var(--primary-dark); cursor: pointer; padding: 4px 0; pointer-events: auto; }
+.cab-add { position: absolute; inset: 88px 18px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px dashed var(--primary); border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--primary-dark); background: rgba(255,255,255,0.4); cursor: pointer; }
+.cab-away { opacity: 0.35; }
+.cab-away:hover { opacity: 0.7; }
+.cab-nav { position: absolute; z-index: 4; top: 46%; display: flex; flex-direction: column; gap: 8px; }
+.cab-nav-l { left: 10px; } .cab-nav-r { right: 10px; }
+.cab-arrow { width: 40px; height: 40px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(60,35,10,0.18); cursor: pointer; }
+.cab-arrow:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-dark); }
+.cab-arrow:disabled { opacity: 0.35; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .cab-panel, .cab-stage { transition: none; } }
 .closet-podium-row { grid-column: 1 / -1; max-width: 640px; margin: 0 auto; width: 100%; }
