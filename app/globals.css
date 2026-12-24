@@ -527,7 +527,7 @@ body {
 
 /* ---------- Cabinet view: a close-up of the podium, cabinets slide in from the sides (wide screens) ---------- */
 /* Breaks out of the room card a little; the sides fade out where the frame ends. */
-.cab-wrap { position: relative; grid-column: 1 / -1; isolation: isolate; overflow-x: clip; width: min(calc(100vw - 56px), 1640px); left: 50%; transform: translateX(-50%);
+.cab-wrap { position: relative; grid-column: 1 / -1; isolation: isolate; overflow-x: clip; touch-action: pan-y; outline: none; width: min(calc(100vw - 56px), 1640px); left: 50%; transform: translateX(-50%);
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); }
 .cab-scene { position: absolute; top: 0; left: 0; transform-origin: top left; }
 .cab-persp { position: absolute; inset: 0; perspective: 2200px; perspective-origin: 50% 42%; }
@@ -536,7 +536,8 @@ body {
 .cab-back { position: absolute; z-index: 6; left: 50%; top: 0; transform: translate(-50%, -6px); opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; }
 .cab-back-on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
 
-.cab-podium { position: absolute; left: -165px; top: -250px; width: 330px; height: 430px; transform: scale(1.45); transform-origin: 50% 85%; }
+/* Pulled toward the camera so cabinets sliding across the strip pass behind it. */
+.cab-podium { position: absolute; left: -165px; top: -250px; width: 330px; height: 430px; transform: translateZ(300px) scale(1.25); transform-origin: 50% 85%; }
 .cab-cone { position: absolute; left: 50%; top: -30px; width: 300px; height: 390px; transform: translateX(-50%); background: linear-gradient(to bottom, rgba(255,240,190,0.55), rgba(255,240,190,0)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); pointer-events: none; }
 .cab-glow { position: absolute; left: 50%; bottom: -4px; width: 430px; height: 110px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(190,140,80,0.45), transparent 70%); }
 .cab-disc { position: absolute; left: 50%; bottom: 24px; width: 290px; height: 64px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, #F3E1C0, #D2B07F); box-shadow: 0 16px 0 -2px #94602F, 0 30px 40px rgba(60,35,10,0.35); }
@@ -569,10 +570,13 @@ body {
 .cab-add { position: absolute; inset: 88px 18px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px dashed var(--primary); border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--primary-dark); background: rgba(255,255,255,0.4); cursor: pointer; }
 .cab-away { opacity: 0.35; }
 .cab-away:hover { opacity: 0.7; }
-.cab-nav { position: absolute; z-index: 4; top: 46%; display: flex; flex-direction: column; gap: 8px; }
-.cab-nav-l { left: 10px; } .cab-nav-r { right: 10px; }
-.cab-arrow { width: 40px; height: 40px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(60,35,10,0.18); cursor: pointer; }
+.cab-arrow { position: absolute; z-index: 4; top: 46%; width: 44px; height: 44px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(60,35,10,0.18); cursor: pointer; }
+.cab-arrow-l { left: 10px; } .cab-arrow-r { right: 10px; }
 .cab-arrow:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-dark); }
 .cab-arrow:disabled { opacity: 0.35; cursor: default; }
+.cab-dots { position: absolute; z-index: 4; left: 50%; bottom: 6px; transform: translateX(-50%); display: flex; gap: 8px; }
+.cab-dot { width: 9px; height: 9px; padding: 0; border-radius: 999px; border: 1px solid var(--primary); background: transparent; cursor: pointer; }
+.cab-dot-on { background: var(--primary); }
 @media (prefers-reduced-motion: reduce) { .cab-panel, .cab-stage { transition: none; } }
 .closet-podium-row { grid-column: 1 / -1; max-width: 640px; margin: 0 auto; width: 100%; }
+.cab-wrap:focus-visible { box-shadow: inset 0 0 0 2px var(--primary); border-radius: 16px; }
