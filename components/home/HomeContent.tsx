@@ -11,7 +11,6 @@ import {
   Sun,
   CloudRain,
   Wind,
-  Sparkle,
   Shirt,
   Bookmark,
   DoorOpen,
@@ -105,42 +104,39 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   return (
     <div className="font-sans wardrobe-theme">
       {/* Hero Section */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-16 grid lg:grid-cols-[1.05fr_1fr] gap-10 items-center">
-        <div className="text-center lg:text-left">
-          <span
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full mb-6 border"
-            style={{ background: "rgba(168,112,61,0.14)", color: "var(--w-primary)", borderColor: "var(--w-border)" }}
-          >
-            <Sparkle className="w-3.5 h-3.5 fill-current" />
-            Your wardrobe, as a room you can walk through
-          </span>
-          <h1 className="font-display text-5xl sm:text-6xl font-extrabold leading-tight tracking-tight mb-6" style={{ color: "var(--w-text)" }}>
-            Open your closet. <em className="not-italic" style={{ color: "var(--w-primary)" }}>Dress the podium.</em>
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 grid lg:grid-cols-2 min-h-[640px] border-b" style={{ borderColor: "var(--w-border)" }}>
+        <div className="py-16 lg:py-28 lg:pr-12 text-center lg:text-left">
+          <p className="text-[11px] tracking-[0.28em] uppercase mb-7" style={{ color: "var(--w-text-muted)" }}>The digital wardrobe</p>
+          <h1 className="font-display text-6xl sm:text-8xl leading-[0.95] mb-8" style={{ color: "var(--w-text)" }}>
+            Dress<br />the <em className="italic">podium.</em>
           </h1>
-          <p className="text-lg sm:text-xl mb-9 max-w-xl mx-auto lg:mx-0 leading-relaxed" style={{ color: "var(--w-text-muted)" }}>
-            Photograph what you own and AI cuts it out and tags it. Slide through cabinets, put pieces on a podium, plan your week &mdash; and find what&apos;s missing before you buy it.
+          <p className="text-[15px] mb-10 max-w-md mx-auto lg:mx-0 leading-[1.8]" style={{ color: "var(--w-text-muted)" }}>
+            Photograph what you own and AI cuts it out and tags it. Step through quiet display cases, compose an outfit on the plinth, plan your week &mdash; and find what&apos;s missing before you buy it.
           </p>
-          <div className="flex flex-wrap justify-center lg:justify-start gap-3">
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-8">
             <Link
               href={isLoggedIn ? "/closet" : "/login"}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold shadow-md transition-transform hover:scale-[1.02]"
+              className="inline-flex items-center gap-3 px-9 py-4 text-[11px] tracking-[0.22em] uppercase transition-opacity hover:opacity-85"
               style={{ background: "var(--w-primary)", color: "var(--w-primary-text)" }}
             >
               {isLoggedIn ? "Open your closet" : "View live demo"}
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
+            <a href="#how" className="text-[11px] tracking-[0.22em] uppercase pb-1 border-b" style={{ borderColor: "var(--w-text)", color: "var(--w-text)" }}>How it works</a>
           </div>
         </div>
-        <HomePodium />
+        <div className="lg:border-l py-10 lg:py-16" style={{ borderColor: "var(--w-border)", background: "linear-gradient(#FAF9F6, #F0EEE8)" }}>
+          <HomePodium />
+        </div>
       </section>
 
       {/* Welcome back — real account data, only once signed in */}
       {isLoggedIn && (
         <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-4">
-          <div className="rounded-2xl p-5 flex flex-wrap items-center gap-6 justify-between" style={{ background: "var(--w-card)" }}>
+          <div className="border p-5 flex flex-wrap items-center gap-6 justify-between" style={{ background: "var(--w-card)", borderColor: "var(--w-border)" }}>
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(168,112,61,0.16)" }}>
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(18,18,18,0.06)" }}>
                   <Shirt className="w-4.5 h-4.5" style={{ color: "var(--w-primary)" }} />
                 </div>
                 <div>
@@ -149,7 +145,7 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                 </div>
               </div>
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(168,112,61,0.16)" }}>
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(18,18,18,0.06)" }}>
                   <Bookmark className="w-4.5 h-4.5" style={{ color: "var(--w-primary)" }} />
                 </div>
                 <div>
@@ -174,8 +170,8 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {SHOWCASE.map((f) => (
-            <div key={f.title} className="rounded-2xl p-6 shadow-sm" style={{ background: "var(--w-card)" }}>
-              <div className="w-11 h-11 rounded-2xl flex items-center justify-center mb-4" style={{ background: "rgba(139,94,60,0.14)" }}>
+            <div key={f.title} className="border p-6" style={{ background: "var(--w-card)", borderColor: "var(--w-border)" }}>
+              <div className="w-11 h-11 rounded-2xl flex items-center justify-center mb-4" style={{ background: "rgba(18,18,18,0.05)" }}>
                 <f.icon className="w-5 h-5" style={{ color: "var(--w-accent)" }} />
               </div>
               <h3 className="font-bold mb-1.5" style={{ color: "var(--w-card-text)" }}>{f.title}</h3>
@@ -186,18 +182,18 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+      <section id="how" className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
         <h2 className="font-display text-3xl font-bold text-center mb-12" style={{ color: "var(--w-text)" }}>How WardrobeAI Works</h2>
         <div className="grid sm:grid-cols-3 gap-8">
           {STEPS.map((step, i) => (
             <div
               key={step.title}
-              className="relative p-6 rounded-2xl shadow-sm"
-              style={{ background: "var(--w-card)" }}
+              className="relative p-6 border"
+              style={{ background: "var(--w-card)", borderColor: "var(--w-border)" }}
             >
               <div
                 className="w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
-                style={{ background: "rgba(139,94,60,0.14)" }}
+                style={{ background: "rgba(18,18,18,0.05)" }}
               >
                 <step.icon className="w-6 h-6" style={{ color: "var(--w-accent)" }} />
               </div>
@@ -228,7 +224,7 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                 <button
                   key={occ.id}
                   onClick={() => setActiveOccasion(occ)}
-                  className="px-5 py-2.5 rounded-full text-sm font-semibold transition-all border"
+                  className="px-5 py-2.5 text-[11px] uppercase tracking-[0.18em] transition-all border"
                   style={
                     isActive
                       ? { background: "var(--w-primary)", color: "var(--w-primary-text)", borderColor: "var(--w-primary)" }
@@ -242,12 +238,12 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
           </div>
 
           {/* Lookbook Display */}
-          <div className="rounded-3xl shadow-xl p-8 max-w-4xl mx-auto" style={{ background: "var(--w-card)" }}>
+          <div className="border p-8 max-w-4xl mx-auto" style={{ background: "var(--w-card)", borderColor: "var(--w-border)" }}>
             <div className="grid md:grid-cols-2 gap-8 items-center">
               <div>
                 <span
-                  className="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full"
-                  style={{ color: "var(--w-rail)", background: "rgba(168,112,61,0.22)" }}
+                  className="text-[10px] font-medium uppercase tracking-[0.2em] px-2.5 py-1"
+                  style={{ color: "var(--w-rail)", background: "rgba(18,18,18,0.07)" }}
                 >
                   {activeOccasion.score}% AI Match
                 </span>
@@ -255,7 +251,7 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                 <p className="text-sm mb-6 leading-relaxed" style={{ color: "var(--w-card-text-muted)" }}>
                   {activeOccasion.desc}
                 </p>
-                <div className="p-4 rounded-xl" style={{ background: "#F0E2CC" }}>
+                <div className="p-4 rounded-xl" style={{ background: "#F0EEE8" }}>
                   <p className="text-xs font-bold uppercase tracking-wider mb-1.5" style={{ color: "var(--w-card-text-muted)" }}>Why it works:</p>
                   <p className="text-xs leading-relaxed" style={{ color: "var(--w-card-text)" }}>{activeOccasion.why}</p>
                 </div>
@@ -273,7 +269,7 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                 </div>
                 <ul className="flex flex-wrap justify-center gap-1.5 mt-2">
                   {activeOccasion.items.map((id) => (
-                    <li key={id} className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: "#F0E2CC", color: "var(--w-card-text-muted)" }}>{ALL.find((p) => p.file === id)?.name}</li>
+                    <li key={id} className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: "#F0EEE8", color: "var(--w-card-text-muted)" }}>{ALL.find((p) => p.file === id)?.name}</li>
                   ))}
                 </ul>
               </div>
@@ -297,8 +293,8 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
             {CALENDAR_DAYS.map((cd) => (
               <div
                 key={cd.day}
-                className="min-w-[150px] rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow relative"
-                style={{ background: "var(--w-card)" }}
+                className="min-w-[150px] border p-4 relative"
+                style={{ background: "var(--w-card)", borderColor: "var(--w-border)" }}
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="font-bold text-sm" style={{ color: "var(--w-card-text)" }}>{cd.day}</span>
@@ -328,7 +324,7 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
         <h2 className="font-display text-3xl font-bold text-center mb-12" style={{ color: "var(--w-text)" }}>Designed for the Modern Wardrobe</h2>
         <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
           {FEATURES.map((f) => (
-            <div key={f.title} className="relative rounded-2xl p-6 shadow-sm" style={{ background: "var(--w-card)" }}>
+            <div key={f.title} className="relative border p-6" style={{ background: "var(--w-card)", borderColor: "var(--w-border)" }}>
               <f.icon className="w-6 h-6 mb-4" style={{ color: "var(--w-accent)" }} />
               <h3 className="font-bold text-lg mb-2" style={{ color: "var(--w-card-text)" }}>{f.title}</h3>
               <p className="text-sm leading-relaxed" style={{ color: "var(--w-card-text-muted)" }}>{f.desc}</p>
@@ -339,12 +335,12 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
 
       {/* Final call to action */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-20 text-center">
-        <div className="rounded-3xl p-10 shadow-md" style={{ background: "var(--w-card)" }}>
+        <div className="border p-10" style={{ background: "var(--w-card)", borderColor: "var(--w-border)" }}>
           <h2 className="font-display text-3xl font-bold mb-3" style={{ color: "var(--w-card-text)" }}>Step into the closet</h2>
           <p className="mb-6 text-sm" style={{ color: "var(--w-card-text-muted)" }}>The live demo is ready — no sign-up, a full wardrobe to play with.</p>
           <Link
             href={isLoggedIn ? "/closet" : "/login"}
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold shadow-md transition-transform hover:scale-[1.02]"
+            className="inline-flex items-center gap-3 px-9 py-4 text-[11px] tracking-[0.22em] uppercase transition-opacity hover:opacity-85"
             style={{ background: "var(--w-primary)", color: "var(--w-primary-text)" }}
           >
             {isLoggedIn ? "Open your closet" : "View live demo"}

@@ -1,18 +1,14 @@
 import Link from "next/link";
-import { Logo } from "@/components/ui/Logo";
 
 export function Footer() {
   return (
     <footer className="mt-16 border-t" style={{ borderColor: "var(--border)" }}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <Logo size={22} />
-          <div>
-            <p className="text-sm font-semibold" style={{ color: "var(--text)" }}>WardrobeAI</p>
-            <p className="text-xs" style={{ color: "var(--text-muted)" }}>Your closet, digitized &amp; styled.</p>
-          </div>
+        <div>
+          <p className="atelier-wordmark" style={{ fontSize: 17, paddingLeft: 0 }}>Wardrobe</p>
+          <p className="text-[11px] tracking-[0.04em] mt-1" style={{ color: "var(--text-muted)" }}>Your closet, digitized &amp; styled.</p>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1 text-[11px] uppercase tracking-[0.18em]" style={{ color: "var(--text-secondary)" }}>
           <Link href="/" className="hover:underline">Home</Link>
           <Link href="/privacy" className="hover:underline">Privacy</Link>
         </nav>

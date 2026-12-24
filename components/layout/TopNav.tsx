@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Home, Shirt, Sparkles, CalendarDays, User, Palette, ShoppingBag, LogIn, ChevronDown, DoorOpen, ChartNoAxesColumn } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Logo } from "@/components/ui/Logo";
 
 type NavItem = { href: string; label: string; icon: typeof Home; secondary?: boolean };
 
@@ -47,69 +46,58 @@ export function TopNav({ isLoggedIn }: { isLoggedIn: boolean }) {
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [moreOpen]);
 
+  // The wordmark is home, so Home isn't repeated as a link. Links split around it.
+  const links = NAV.filter((n) => n.href !== "/");
+  const primary = links.filter((n) => !n.secondary);
+  const half = Math.ceil(primary.length / 2);
+  const left = primary.slice(0, half);
+  const right = primary.slice(half);
+  const isActive = (href: string) => pathname.startsWith(href);
+  const linkCls = (active: boolean) => cn("atelier-link", active && "atelier-link-on");
+
   return (
     <header className="sticky top-0 z-20 wardrobe-theme-nav">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-6 h-16">
-        <Link href="/" className="flex items-center gap-2 shrink-0">
-          <Logo size={26} />
-          <span className="font-display text-lg tracking-tight hidden sm:inline" style={{ color: "var(--text)" }}>
-            WardrobeAI
-          </span>
-        </Link>
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 grid grid-cols-[auto_1fr] md:grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
+          {left.map(({ href, label }) => (
+            <Link key={href} href={href} className={linkCls(isActive(href))}>{label}</Link>
+          ))}
+        </nav>
 
-        <nav className="flex items-center gap-1 overflow-x-auto md:overflow-visible flex-1 min-w-0">
-          {NAV.map(({ href, label, icon: Icon, secondary }) => {
-            const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  "flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors shrink-0",
-                  secondary && "md:hidden",
-                  active
-                    ? "text-[var(--primary-dark)] bg-[var(--primary-light)]"
-                    : "text-[var(--text-secondary)] hover:bg-black/5 hover:text-[var(--text)]"
-                )}
-              >
-                <Icon className="w-4 h-4" />
-                {label}
-              </Link>
-            );
-          })}
+        <Link href="/" className="atelier-wordmark" aria-label="WardrobeAI home">Wardrobe</Link>
+
+        {/* Phones: every link in one quiet scrolling row. Wider screens: the right half plus a More menu. */}
+        <nav aria-label="Sections" className="flex md:hidden items-center gap-6 overflow-x-auto min-w-0 justify-start pl-4 scrollbar-none">
+          {links.map(({ href, label }) => (
+            <Link key={href} href={href} className={cn(linkCls(isActive(href)), "shrink-0")}>{label}</Link>
+          ))}
+        </nav>
+        <nav aria-label="More sections" className="hidden md:flex items-center justify-end gap-7">
+          {right.map(({ href, label }) => (
+            <Link key={href} href={href} className={linkCls(isActive(href))}>{label}</Link>
+          ))}
           {moreItems.length > 0 && (
-            <div ref={moreRef} className="relative hidden md:block shrink-0">
+            <div ref={moreRef} className="relative">
               <button
                 type="button"
                 onClick={() => setMoreOpen((o) => !o)}
                 aria-expanded={moreOpen}
                 aria-haspopup="menu"
-                className={cn(
-                  "flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors",
-                  moreActive || moreOpen
-                    ? "text-[var(--primary-dark)] bg-[var(--primary-light)]"
-                    : "text-[var(--text-secondary)] hover:bg-black/5 hover:text-[var(--text)]"
-                )}
+                className={cn(linkCls(moreActive || moreOpen), "inline-flex items-center gap-1.5")}
               >
                 More
-                <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", moreOpen && "rotate-180")} />
+                <ChevronDown className={cn("w-3 h-3 transition-transform", moreOpen && "rotate-180")} />
               </button>
               {moreOpen && (
-                <div role="menu" className="absolute right-0 top-full mt-2 w-44 rounded-xl border bg-white shadow-lg p-1 z-30" style={{ borderColor: "var(--border)" }}>
-                  {moreItems.map(({ href, label, icon: Icon }) => (
+                <div role="menu" className="absolute right-0 top-full mt-3 w-48 border bg-white p-1 z-30" style={{ borderColor: "var(--border)" }}>
+                  {moreItems.map(({ href, label }) => (
                     <Link
                       key={href}
                       href={href}
                       role="menuitem"
                       onClick={() => setMoreOpen(false)}
-                      className={cn(
-                        "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-                        pathname.startsWith(href)
-                          ? "text-[var(--primary-dark)] bg-[var(--primary-light)]"
-                          : "text-[var(--text-secondary)] hover:bg-black/5 hover:text-[var(--text)]"
-                      )}
+                      className={cn("block px-3 py-2.5 text-[11px] uppercase tracking-[0.18em] transition-colors hover:bg-[var(--primary-light)]", pathname.startsWith(href) ? "text-[var(--text)] font-medium" : "text-[var(--text-secondary)]")}
                     >
-                      <Icon className="w-4 h-4" />
                       {label}
                     </Link>
                   ))}

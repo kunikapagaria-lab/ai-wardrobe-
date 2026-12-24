@@ -42,7 +42,7 @@ export function HomePodium() {
             type="button"
             onClick={() => setLook(l)}
             aria-pressed={look.id === l.id}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors"
+            className="px-4 py-2 text-[10px] uppercase tracking-[0.2em] border transition-colors"
             style={look.id === l.id ? { background: "var(--w-primary)", color: "var(--w-primary-text)", borderColor: "var(--w-primary)" } : { background: "transparent", color: "var(--w-text-muted)", borderColor: "var(--w-border)" }}
           >
             {l.label}

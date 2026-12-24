@@ -1,28 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  /* Warm caramel/chestnut palette — the previous brown (#9C8058) had G too
-     close to R, which reads as an olive/taupe "cool" brown despite the hue
-     technically being in the orange range. This version pulls G and B down
-     relative to R for a proper warm, red-leaning brown. Every page already
-     reads these tokens rather than hardcoded colors, so this one block
-     re-themes everything. */
-  --background: #F5EEE1;
+  /* Atelier: off-white paper, ink-black type, hairline borders, almost no colour — the garments carry it. */
+  --background: #FAF9F6;
   --surface: #FFFFFF;
-  --border: #E8DAC0;
-  --primary: #9A6433;
-  --primary-light: #F2E1C8;
-  --primary-dark: #7A5029;
-  --primary-rgb: 168, 112, 61;
-  --accent: #8F5A32;
-  --accent-light: #F0E0CC;
-  --text: #2E241A;
-  --text-secondary: #6B5540;
-  --text-muted: #76624F;
-  --danger: #C1443B;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --shadow-card: 0 1px 2px rgba(46, 36, 26, 0.04), 0 3px 10px rgba(46, 36, 26, 0.04);
-  --shadow-card-hover: 0 2px 4px rgba(46, 36, 26, 0.05), 0 6px 16px rgba(46, 36, 26, 0.06);
+  --border: #DEDBD3;
+  --primary: #121212;
+  --primary-light: #EFEDE7;
+  --primary-dark: #000000;
+  --primary-rgb: 18, 18, 18;
+  --accent: #121212;
+  --accent-light: #EFEDE7;
+  --text: #121212;
+  --text-secondary: #4A4945;
+  --text-muted: #7A7770;
+  --danger: #B3261E;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --shadow-card: none;
+  --shadow-card-hover: 0 0 0 1px rgba(18, 18, 18, 0.18);
+}
+
+/* Sharp corners everywhere (circles and dots keep rounded-full) and quiet shadows. */
+@theme {
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: 0 1px 0 rgba(18, 18, 18, 0.04);
+  --shadow-lg: 0 1px 0 rgba(18, 18, 18, 0.05);
+  --shadow-xl: 0 1px 0 rgba(18, 18, 18, 0.05);
+  --shadow-2xl: 0 1px 0 rgba(18, 18, 18, 0.05);
 }
 
 body {
@@ -34,11 +47,13 @@ body {
 
 .font-display {
   font-family: var(--font-display), Georgia, serif;
+  font-weight: 300;
+  letter-spacing: -0.01em;
 }
 
 .card {
   box-shadow: var(--shadow-card);
-  transition: box-shadow 0.18s ease, transform 0.18s ease;
+  transition: box-shadow 0.25s ease;
 }
 
 .card-interactive:hover {
@@ -54,7 +69,7 @@ body {
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #D3D1C7; border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: #C9C6BD; border-radius: 0; }
 
 @keyframes toast-in {
   from { opacity: 0; transform: translateY(6px) scale(0.98); }
@@ -67,7 +82,7 @@ body {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--border) 25%, #F4F3EF 37%, var(--border) 63%);
+  background: linear-gradient(90deg, #ECEAE4 25%, #F6F5F1 37%, #ECEAE4 63%);
   background-size: 400% 100%;
   animation: shimmer 1.4s ease infinite;
 }
@@ -75,6 +90,28 @@ body {
 /* ==========================================================================
    "Inside the wardrobe" theme — scoped to the Home page pilot only. Every
    rule below lives under .wardrobe-theme / .wardrobe-theme-nav so it never
+   leaks into the rest of the app, which keeps the Option-A editorial theme.
+   Nude/beige, not the earlier dark-walnut version — light closet interior.
+   ========================================================================== */
+
+.wardrobe-theme {
+  --w-bg: #FAF9F6;
+  --w-card: #FFFFFF;
+  --w-card-text: #121212;
+  --w-card-text-muted: #7A7770;
+  --w-primary: #121212;
+  --w-primary-text: #FAF9F6;
+  --w-text: #121212;
+  --w-text-muted: #6F6C66;
+  --w-accent: #121212;
+  --w-rail: #121212;
+  --w-border: #DEDBD3;
+
+  background-color: var(--w-bg);
+  color: var(--w-text);
+}
+
+.wardrobe-theme-nav so it never
    leaks into the rest of the app, which keeps the Option-A editorial theme.
    Nude/beige, not the earlier dark-walnut version — light closet interior.
    ========================================================================== */
@@ -97,7 +134,7 @@ body {
 }
 
 .wardrobe-theme-nav {
-  background-color: var(--surface);
+  background-color: var(--background);
   border-bottom: 1px solid var(--border);
 }
 
@@ -622,3 +659,127 @@ body {
   .closet-dresser > div::-webkit-scrollbar { display: none; }
   .closet-dresser .closet-swatch { flex: 0 0 auto; }
 }
+
+/* ==========================================================================
+   ATELIER — navigation
+   ========================================================================== */
+.atelier-wordmark { font-family: var(--font-display), Georgia, serif; font-weight: 400; font-size: 22px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--text); text-decoration: none; padding-left: 0.34em; }
+.atelier-link { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-secondary); text-decoration: none; padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap; transition: color 0.25s, border-color 0.25s; background: none; cursor: pointer; }
+.atelier-link:hover { color: var(--text); }
+.atelier-link-on { color: var(--text); border-bottom-color: var(--text); }
+.wardrobe-theme-nav { border-bottom: 1px solid var(--border); }
+
+/* ==========================================================================
+   ATELIER — the closet, cabinets, podium and phone view.
+   Hairlines instead of boxes, square corners, no wood, no glow: the garments carry the page.
+   (Later rules override the older warm-wood styles above.)
+   ========================================================================== */
+
+/* Room: no card, no floor. Just paper. */
+.closet-room { padding: 0; border-radius: 0; background: none; box-shadow: none; gap: 28px; }
+.closet-wall, .closet-shelf, .closet-looks, .closet-runway { border-radius: 0; background: #fff; border: 1px solid var(--border); box-shadow: none; }
+.closet-wall { background: #fff; }
+.closet-dresser { border-radius: 0; background: #fff; border: 1px solid var(--border); }
+.closet-sign, .closet-shelf-label { font-family: var(--font-sans); font-size: 11px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; color: var(--text); }
+.closet-sign-count { color: var(--text-muted); letter-spacing: 0; }
+.closet-arrow { border-radius: 0; background: #fff; }
+.closet-arrow:hover { border-color: var(--text); color: var(--text); }
+.closet-rail-line { height: 1px; border-radius: 0; background: var(--text); box-shadow: none; }
+.closet-hanger { color: var(--text); }
+.closet-clip { border-radius: 0; background: var(--text); box-shadow: none; }
+.closet-cutout { filter: drop-shadow(0 0 0.6px rgba(0,0,0,0.4)) drop-shadow(0 10px 8px rgba(0,0,0,0.13)); }
+.closet-polaroid { box-shadow: none; border: 1px solid var(--border); }
+.closet-tag { border-radius: 0; }
+.closet-onpodium, .cab-badge, .ph-tile-badge, .closet-onpodium-tile { border-radius: 0; background: var(--text); color: var(--background); letter-spacing: 0.14em; text-transform: uppercase; font-size: 8px; font-weight: 500; padding: 3px 7px; }
+.closet-ghost-box, .cab-add, .closet-shelf-empty { border: 1px solid var(--border); border-radius: 0; background: #fff; color: var(--text); }
+.closet-tile-img { filter: drop-shadow(0 6px 5px rgba(0,0,0,0.14)); }
+
+/* Podium: a thin plinth line under the outfit instead of a glowing stage. */
+.closet-spotlight { background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%); opacity: 0.8; }
+.closet-stage-box::before { display: none; }
+.closet-podium-disc { background: linear-gradient(#FFFFFF, #ECEAE4); border: 1px solid var(--text); box-shadow: 0 12px 14px -10px rgba(0,0,0,0.3); }
+.closet-podium-shadow { background: radial-gradient(ellipse, rgba(0,0,0,0.12), transparent 70%); }
+.closet-op { filter: drop-shadow(0 0 0.6px rgba(0,0,0,0.45)) drop-shadow(0 10px 9px rgba(0,0,0,0.14)); }
+.closet-op-drag.is-lifted { filter: drop-shadow(0 0 0.6px rgba(0,0,0,0.45)) drop-shadow(0 18px 14px rgba(0,0,0,0.2)); }
+.closet-op-ghost { outline: 1px dashed var(--text); border-radius: 0; }
+
+/* Controls: small, spaced capitals; black fill for the main action. */
+.closet-action { border-radius: 0; padding: 10px 16px; font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; background: transparent; border: 1px solid var(--text); color: var(--text); }
+.closet-action:hover:not(:disabled) { background: var(--text); color: var(--background); border-color: var(--text); }
+.closet-action-primary { background: var(--text); color: var(--background); }
+.closet-action-primary:hover:not(:disabled) { background: #000; }
+.closet-action-accent { background: transparent; }
+.closet-chip, .closet-chip-piece { border-radius: 0; font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; background: #fff; }
+.closet-chip:hover:not(:disabled) { border-color: var(--text); color: var(--text); }
+.closet-chip-on, .closet-chip-on:hover:not(:disabled) { background: var(--text); border-color: var(--text); color: var(--background); }
+.closet-chip-piece { text-transform: capitalize; letter-spacing: 0.02em; font-size: 11px; }
+.closet-note, .closet-banner { border-radius: 0; box-shadow: none; }
+.closet-swatch { box-shadow: 0 0 0 1px var(--border); }
+.closet-swatch-on { box-shadow: 0 0 0 1px var(--text), 0 0 0 4px #fff, 0 0 0 5px var(--text); }
+.closet-swatch-count { border-radius: 0; }
+
+/* Looks wall and planner: black hairline frames and plain paper pages. */
+.closet-frame-mat { border: 1px solid var(--text); border-radius: 0; box-shadow: none; padding: 8px; }
+.closet-frame-cell { background: #FAF9F6; }
+.closet-mini { border-radius: 0; box-shadow: none; }
+.closet-mini-stage { border-radius: 0; background: linear-gradient(#FAF9F6, #F0EEE8); }
+.closet-mini-disc { background: linear-gradient(#fff, #ECEAE4); border: 1px solid var(--text); box-shadow: none; }
+.closet-day { border-radius: 0; box-shadow: none; }
+.closet-day-head { background: var(--text); color: var(--background); }
+.closet-day-body { background: #FAF9F6; }
+.closet-day-body:not(:disabled):hover { background: #F0EEE8; }
+.closet-day-x { border-radius: 0; color: var(--text); }
+
+/* Cabinets: quiet display cases with a hairline border. */
+.cab-cone { background: linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(255,255,255,0)); opacity: 0.7; }
+.cab-glow { display: none; }
+.cab-disc { background: linear-gradient(#FFFFFF, #ECEAE4); border: 1px solid var(--text); box-shadow: 0 18px 22px -12px rgba(0,0,0,0.3); }
+.cab-empty { font-size: 12px; letter-spacing: 0.04em; }
+.cab-wall { border-radius: 0; background: #FDFCFA; border: 1px solid #CFCBC1; box-shadow: 0 18px 30px -18px rgba(0,0,0,0.25); }
+.cab-panel:not(.cab-open):hover .cab-wall { box-shadow: 0 22px 34px -16px rgba(0,0,0,0.3); border-color: var(--text); }
+.cab-open .cab-wall { box-shadow: 0 26px 44px -18px rgba(0,0,0,0.32); border-color: var(--text); }
+.cab-title { font-family: var(--font-sans); font-size: 11px; font-weight: 500; letter-spacing: 0.26em; color: var(--text); }
+.cab-title small { letter-spacing: 0.04em; font-weight: 300; }
+.cab-rail { height: 1px; border-radius: 0; background: var(--border); box-shadow: none; }
+.cab-tile { border-radius: 0; }
+.cab-tile-img { filter: drop-shadow(0 8px 7px rgba(0,0,0,0.15)); }
+.cab-photo { border-radius: 0; box-shadow: none; border: 1px solid var(--border); }
+.cab-tile-name { font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+.cab-find, .ph-find { border-radius: 0; border: 1px solid var(--text); background: transparent; color: var(--text); font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+.cab-find:hover, .ph-find:hover { background: var(--text); color: var(--background); }
+.cab-more { color: var(--text); letter-spacing: 0.12em; text-transform: uppercase; font-size: 10px; }
+.cab-arrow { border-radius: 0; box-shadow: none; background: #fff; }
+.cab-arrow:hover:not(:disabled) { border-color: var(--text); color: var(--text); }
+.cab-wrap:focus-visible { border-radius: 0; box-shadow: inset 0 0 0 1px var(--text); }
+
+/* Phone closet */
+.ph-stage { background: linear-gradient(to bottom, #FAF9F6 0%, #FAF9F6 82%, rgba(250,249,246,0) 100%); }
+.ph-tabs { gap: 22px; padding: 4px 2px 0; border-bottom: 1px solid var(--border); }
+.ph-tab { border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: none; padding: 10px 0 12px; font-size: 10px; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); }
+.ph-tab-on { background: none; border-color: var(--text); color: var(--text); }
+.ph-cabinet { border-radius: 0; background: #fff; border: 1px solid var(--border); }
+.ph-tile { border-radius: 0; border: 1px solid transparent; }
+.ph-tile-on { border-color: var(--text); background: none; }
+.ph-tile-img { filter: drop-shadow(0 7px 6px rgba(0,0,0,0.14)); }
+.ph-tile-name { font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+
+/* Homepage hero podium on the Atelier stage */
+.home-podium .closet-stage-box { margin-top: 20px; }
+
+/* Intro doors: charcoal panels with a fine line instead of oak. */
+.wardrobe-cupboard-cornice { background: #2A2A2A; box-shadow: none; border-radius: 0; }
+.wardrobe-cupboard-body { border-radius: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
+.wardrobe-cupboard-door { background: #1A1A1A; background-image: linear-gradient(115deg, rgba(255,255,255,0.1) 0%, transparent 30%); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+.wardrobe-cupboard-door::after { background: #C9C6BD; border-radius: 0; width: 2px; height: 14px; }
+.wardrobe-cupboard-foot { background: #1A1A1A; }
+.wardrobe-stage-brand { font-weight: 400; letter-spacing: 0.34em; text-transform: uppercase; font-size: 0.85rem; }
+.wd-skip-intro { border-radius: 0; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
+.wardrobe-rail { background: var(--text); box-shadow: none; height: 1px; border-radius: 0; }
+.wardrobe-rail::before, .wardrobe-rail::after { display: none; }
+
+@media (max-width: 767px) {
+  .atelier-wordmark { font-size: 17px; letter-spacing: 0.26em; padding-left: 0; }
+  .wardrobe-theme-nav nav[aria-label="Sections"] { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px); mask-image: linear-gradient(to right, transparent 0, #000 16px); padding-left: 16px; }
+}
+.ph-stage { height: 304px; margin-bottom: 14px; }
+.wardrobe-theme-nav nav[aria-label="Sections"] { scrollbar-width: none; }
