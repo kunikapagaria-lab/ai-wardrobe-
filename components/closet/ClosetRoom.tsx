@@ -15,6 +15,7 @@ import { SwatchBar } from "./SwatchBar";
 import { LooksWall } from "./LooksWall";
 import { PlannerWall } from "./PlannerWall";
 import { CabinetRoom } from "./CabinetRoom";
+import { PhoneCloset } from "./PhoneCloset";
 import { FindToBuyPanel } from "./FindToBuyPanel";
 import { TRY_PREFIX, isTryOn } from "./OutfitStage";
 import type { ProductMatch } from "@/lib/serpapi";
@@ -189,7 +190,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
           <h1 className="font-display text-3xl tracking-tight" style={{ color: "var(--text)" }}>Your closet</h1>
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>{cabinets ? "Open a cabinet, tap pieces onto the podium to build an outfit." : "Walk the rails, tap pieces onto the podium to build an outfit."}</p>
+          <p className="text-sm" style={{ color: "var(--text-muted)" }}>{cabinets ? "Open a cabinet, tap pieces onto the podium to build an outfit." : !wide ? "Tap pieces onto the podium to build an outfit." : "Walk the rails, tap pieces onto the podium to build an outfit."}</p>
         </div>
         <div className="flex items-center gap-2">
           {wide && (
@@ -198,7 +199,7 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
               {railsView ? "Cabinet view" : "Rails view"}
             </button>
           )}
-          {!cabinets && (
+          {wide && !cabinets && (
             <button type="button" onClick={() => setFlat((f) => !f)} aria-pressed={flat} className="closet-action">
               {flat ? <Rows3 className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
               {flat ? "Hanging view" : "Flat view"}
@@ -237,6 +238,31 @@ export function ClosetRoom({ initialColor = null }: { initialColor?: string | nu
                 />
               </div>
             </>
+          ) : !wide ? (
+            <PhoneCloset
+              items={items}
+              selectedIds={selectedIds}
+              onToggle={toggle}
+              pieces={pieces}
+              isDimmed={isDimmed}
+              onAdd={openUpload}
+              onFind={setFindFor}
+              controls={
+                <Podium
+                  pieces={pieces}
+                  saving={saving}
+                  styling={styling}
+                  note={note}
+                  onStyle={handleStyle}
+                  onWear={handleWear}
+                  onDismissNote={() => setNote(null)}
+                  onRemove={toggle}
+                  onClear={() => { setSelected([]); setNote(null); }}
+                  onSave={handleSave}
+                  controlsOnly
+                />
+              }
+            />
           ) : (
             <>
               <Rail title="Dresses & Outerwear" items={back} selectedIds={selectedIds} onToggle={toggle} emptyLabel="Add a dress or coat" side="back" flat={flat} isDimmed={isDimmed} />

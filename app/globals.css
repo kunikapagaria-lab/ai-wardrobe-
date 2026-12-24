@@ -592,3 +592,33 @@ body {
 .home-podium .closet-stage-box { margin: 20px 0 10px; }
 @media (min-width: 1024px) { .home-podium .closet-stage-box { transform: scale(1.2); transform-origin: 50% 88%; margin: 40px 0 20px; } }
 .home-podium-sm .closet-stage-box { min-height: 400px; }
+
+/* ---- Phone closet: podium pinned on top, cabinets as tabs underneath ---- */
+.ph-closet { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ph-stage { position: sticky; top: 64px; z-index: 5; height: 292px; margin: 0 -14px; overflow: hidden;
+  background: linear-gradient(to bottom, #F5EEE1 0%, #F5EEE1 82%, rgba(245,238,225,0) 100%); }
+.ph-stage-inner { position: absolute; left: 50%; top: 0; width: 360px; margin-left: -180px; transform: scale(0.68); transform-origin: 50% 0; }
+.ph-stage .closet-stage-box { min-height: 420px; }
+.ph-hint { position: absolute; left: 0; right: 0; bottom: 96px; text-align: center; font-size: 12px; color: var(--text-muted); pointer-events: none; }
+.ph-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ph-tabs::-webkit-scrollbar { display: none; }
+.ph-tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; }
+.ph-tab span { font-size: 11px; opacity: 0.6; }
+.ph-tab-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.ph-cabinet { background: linear-gradient(to bottom, #FBF3E2, #EBD8B7); border: 1px solid #DDC59C; border-radius: 20px; padding: 14px 12px 16px; touch-action: pan-y; }
+.ph-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+@media (min-width: 560px) { .ph-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ph-tile { position: relative; display: block; width: 100%; background: none; border: 2px solid transparent; border-radius: 14px; padding: 4px 2px 6px; text-align: center; cursor: pointer; }
+.ph-tile-on { border-color: var(--primary); background: rgba(255,255,255,0.55); }
+.ph-tile-img { position: relative; display: block; width: 100%; height: 112px; filter: drop-shadow(0 6px 5px rgba(60,35,10,0.28)); }
+.ph-tile-name { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--text-secondary); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-tile-badge { position: absolute; top: 4px; left: 4px; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--primary); color: #fff; }
+.ph-empty { text-align: center; padding: 28px 0 8px; color: var(--text-muted); font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ph-find { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 12px; padding: 10px; border-radius: 12px; border: 1px solid var(--primary); background: #fff; color: var(--primary-dark); font-size: 13px; font-weight: 700; cursor: pointer; }
+@media (max-width: 1023px) {
+  /* the colour dresser becomes one swipeable row so the podium starts higher */
+  .closet-dresser { padding: 8px 12px; }
+  .closet-dresser > div { flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+  .closet-dresser > div::-webkit-scrollbar { display: none; }
+  .closet-dresser .closet-swatch { flex: 0 0 auto; }
+}

@@ -20,7 +20,7 @@ const MAX_H = 520;   // tallest a closed card gets; longer ones scroll when open
 const OPEN_MIN = 340;
 const OPEN_MAX = 560;
 
-const TITLES: Record<Cabinet, { title: string; empty: string }> = {
+export const CABINET_TITLES: Record<Cabinet, { title: string; empty: string }> = {
   top: { title: "Tops", empty: "Add a top" },
   dress: { title: "Dresses", empty: "Add a dress" },
   outerwear: { title: "Outerwear", empty: "Add a coat" },
@@ -29,8 +29,8 @@ const TITLES: Record<Cabinet, { title: string; empty: string }> = {
   acc: { title: "Bags & Jewellery", empty: "Add a bag" },
 };
 // The strip, left to right. The podium sits between index pos+1 and pos+2.
-const ORDER: Cabinet[] = ["outerwear", "dress", "top", "bottom", "shoes", "acc"];
-const N = ORDER.length;
+export const CABINET_ORDER: Cabinet[] = ["outerwear", "dress", "top", "bottom", "shoes", "acc"];
+const N = CABINET_ORDER.length;
 const wrap = (i: number) => ((i % N) + N) % N; // the strip is a loop
 const START_POS = 1;          // Dresses, Tops | Bottoms, Shoes
 const SWIPE_PX = 60;
@@ -91,7 +91,7 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
 
   const groups = useMemo(() => {
     const m = new Map<Cabinet, ClothingItem[]>();
-    ORDER.forEach((k) => m.set(k, []));
+    CABINET_ORDER.forEach((k) => m.set(k, []));
     items.forEach((i) => m.get(cabinetOf(i))?.push(i));
     return m;
   }, [items]);
@@ -199,7 +199,7 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
       visibility: slot.visible ? "visible" : "hidden",
       zIndex: open ? 5 : slot.near ? 2 : 1,
     } as React.CSSProperties;
-    const { title, empty } = TITLES[key];
+    const { title, empty } = CABINET_TITLES[key];
     return (
       <div
         key={key}
@@ -254,8 +254,8 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
   };
 
   const sceneW = width / unit;
-  const hereLeft = TITLES[ORDER[wrap(pos - 1)]].title;
-  const hereRight = TITLES[ORDER[wrap(pos + 4)]].title;
+  const hereLeft = CABINET_TITLES[CABINET_ORDER[wrap(pos - 1)]].title;
+  const hereRight = CABINET_TITLES[CABINET_ORDER[wrap(pos + 4)]].title;
 
   return (
     <section
@@ -285,7 +285,7 @@ export function CabinetRoom({ items, selectedIds, onToggle, pieces, isDimmed, on
                 <div className="cab-outfit"><OutfitStage pieces={pieces} animate={!reduce} draggable /></div>
                 {pieces.length === 0 && <p className="cab-empty">Open a cabinet and tap a piece to dress the podium.</p>}
               </div>
-              {ORDER.map((k, i) => renderCabinet(k, i))}
+              {CABINET_ORDER.map((k, i) => renderCabinet(k, i))}
             </div>
           </div>
         </div>
