@@ -82,58 +82,22 @@ Be precise. Add ~5% padding around the item. Ensure the bounding box stays withi
   return box;
 }
 
-async function cropAndRemoveBg(
-  imageBuffer: Buffer,
-  box: BoundingBox
-): Promise<string> {
-  // Get image dimensions
+async function cropItem(imageBuffer: Buffer, box: BoundingBox): Promise<string> {
   const meta = await sharp(imageBuffer).metadata();
   const imgW = meta.width ?? 800;
   const imgH = meta.height ?? 1000;
 
-  // Convert percentages to pixels
   const left = Math.round((box.x / 100) * imgW);
   const top = Math.round((box.y / 100) * imgH);
   const width = Math.round((box.width / 100) * imgW);
   const height = Math.round((box.height / 100) * imgH);
 
-  // Crop the image
+  // Background removal happens in the browser (free); the server only crops.
   const cropped = await sharp(imageBuffer)
     .extract({ left, top, width, height })
     .jpeg({ quality: 90 })
     .toBuffer();
-
-  const croppedBase64 = cropped.toString("base64");
-
-  // Run remove.bg on the cropped image
-  const apiKey = process.env.REMOVE_BG_API_KEY;
-  if (!apiKey) {
-    // If no API key, just return the cropped image as-is
-    return croppedBase64;
-  }
-
-  const params = new URLSearchParams({
-    image_file_b64: croppedBase64,
-    size: "auto",
-    format: "png",
-  });
-
-  const res = await fetch("https://api.remove.bg/v1.0/removebg", {
-    method: "POST",
-    headers: {
-      "X-Api-Key": apiKey,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: params.toString(),
-  });
-
-  if (!res.ok) {
-    // remove.bg failed — return cropped-only result
-    return croppedBase64;
-  }
-
-  const resultBuffer = await res.arrayBuffer();
-  return Buffer.from(resultBuffer).toString("base64");
+  return cropped.toString("base64");
 }
 
 export async function POST(req: NextRequest) {
@@ -159,8 +123,8 @@ export async function POST(req: NextRequest) {
     // Get bounding box from AI
     const box = await getItemBoundingBox(imageBase64, mime, category, description ?? category);
 
-    // Crop + remove background
-    const resultBase64 = await cropAndRemoveBg(imageBuffer, box);
+    // Crop to just this piece
+    const resultBase64 = await cropItem(imageBuffer, box);
 
     return NextResponse.json({ base64: resultBase64 });
   } catch (err) {

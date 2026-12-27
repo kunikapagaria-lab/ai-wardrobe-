@@ -2,13 +2,14 @@
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPhoto, uploadBase64, deletePhoto } from "@/lib/supabase/storage";
+import { cutoutBase64 } from "@/lib/cutout";
 import { useWardrobeStore, callApi, defaultItemName } from "@/store/wardrobe";
 import type { ClothingItem, ClothingTags } from "@/types";
 
 // A global queue so uploads keep running while the user moves around the app.
 // Free-tier AI APIs rate-limit hard, so work is paced: two photos at a time,
-// one outfit photo at a time, retries with back-off, and background removal is
-// switched off for the rest of a batch once its monthly quota runs out.
+// one outfit photo at a time, retries with back-off. Background removal runs
+// in the browser, so it has no quota.
 
 export type JobStatus = "queued" | "uploading" | "cutout" | "tagging" | "saving" | "done" | "review" | "failed";
 export type JobMode = "item" | "outfit";
@@ -41,7 +42,6 @@ interface QueueState {
   /** Job ids shown in the review dialog (null = closed) and where it opened. */
   reviewIds: string[] | null;
   reviewStart: number;
-  cutoutsOff: boolean;
   enqueue: (files: File[], mode: JobMode) => { added: number; skipped: string[] };
   retry: (id: string) => void;
   remove: (id: string) => void;
@@ -115,16 +115,15 @@ export const useUploadQueue = create<QueueState>((set, get) => {
       }
 
       let thumbnailUrl = job.thumbnailUrl;
-      if (!thumbnailUrl && !get().cutoutsOff) {
+      if (!thumbnailUrl) {
         patch(id, { status: "cutout" });
         try {
-          const { base64 } = await callApi<{ base64: string }>("/api/remove-bg", { photoUrl });
+          // Runs in the browser (free) on the file we already have.
+          const base64 = await cutoutBase64(job.file);
           thumbnailUrl = await uploadBase64(base64, user.id);
           patch(id, { thumbnailUrl });
-        } catch (err) {
-          // Out of monthly credits / no key: stop spending calls on the rest of this batch.
-          if (/402|credit|quota|limit|not set/i.test(err instanceof Error ? err.message : "")) set({ cutoutsOff: true });
-          // otherwise just carry on without a cutout — the item is still worth saving
+        } catch {
+          // carry on without a cutout — the item is still worth saving
         }
       }
 
@@ -160,7 +159,6 @@ export const useUploadQueue = create<QueueState>((set, get) => {
     panelOpen: false,
     reviewIds: null,
     reviewStart: 0,
-    cutoutsOff: false,
 
     enqueue: (files, mode) => {
       const skipped: string[] = [];
@@ -175,7 +173,6 @@ export const useUploadQueue = create<QueueState>((set, get) => {
       }
       if (files.length > MAX_FILES_PER_ADD) skipped.push(`Only the first ${MAX_FILES_PER_ADD} photos were added`);
       if (fresh.length) {
-        if (!existing.some((j) => isActive(j.status) || j.status === "queued")) set({ cutoutsOff: false });
         set((s) => ({ jobs: [...s.jobs, ...fresh] }));
         pump();
       }

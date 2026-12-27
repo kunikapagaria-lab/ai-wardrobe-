@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Upload, Shirt, ImagePlus, Camera, Loader2, Check, AlertTriangle, RotateCw, Trash2, Lightbulb } from "lucide-react";
@@ -36,8 +36,8 @@ function JobRow({ job }: { job: UploadJob }) {
             {job.status === "done" && <Check className="w-3 h-3 text-emerald-600" />}
             {(job.status === "failed" || job.status === "review") && <AlertTriangle className="w-3 h-3" />}
             {job.status === "failed" ? job.error : label}
-            {job.status === "done" && job.mode === "outfit" && ` — ${job.importedCount ?? 0} piece${job.importedCount === 1 ? "" : "s"} found`}
-            {job.status === "done" && job.mode === "item" && !job.thumbnailUrl && " · no cutout yet"}
+            {job.status === "done" && job.mode === "outfit" && ` â€” ${job.importedCount ?? 0} piece${job.importedCount === 1 ? "" : "s"} found`}
+            {job.status === "done" && job.mode === "item" && !job.thumbnailUrl && " Â· no cutout yet"}
           </p>
         </div>
         {(job.status === "review" || (job.status === "done" && job.mode === "item" && job.item)) && (
@@ -57,14 +57,14 @@ function JobRow({ job }: { job: UploadJob }) {
         )}
       </div>
       {job.status === "review" && (
-        <p className="text-[11px] mt-2" style={{ color: "var(--primary-dark)" }}>The AI wasn&apos;t sure about this one. It&apos;s already saved — tap Check to confirm or fix the details.</p>
+        <p className="text-[11px] mt-2" style={{ color: "var(--primary-dark)" }}>The AI wasn&apos;t sure about this one. It&apos;s already saved â€” tap Check to confirm or fix the details.</p>
       )}
     </li>
   );
 }
 
 export function BulkUploadModal() {
-  const { jobs, panelOpen, closePanel, enqueue, clearFinished, cutoutsOff, openReview } = useUploadQueue();
+  const { jobs, panelOpen, closePanel, enqueue, clearFinished, openReview } = useUploadQueue();
   const [mode, setMode] = useState<JobMode>("item");
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -74,7 +74,7 @@ export function BulkUploadModal() {
     const files = Array.from(list ?? []);
     if (files.length === 0) return;
     const { added, skipped } = enqueue(files, mode);
-    if (skipped.length) toast.error(skipped.length === 1 ? skipped[0] : `${skipped.length} photos skipped — ${skipped[0]}`);
+    if (skipped.length) toast.error(skipped.length === 1 ? skipped[0] : `${skipped.length} photos skipped â€” ${skipped[0]}`);
     if (added > 0) toast.success(`${added} photo${added === 1 ? "" : "s"} added to the queue`);
   };
 
@@ -121,7 +121,7 @@ export function BulkUploadModal() {
               className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors ${dragOver ? "border-[var(--primary)] bg-[var(--primary-light)]" : "border-[var(--border)]"}`}
             >
               <Upload className="w-7 h-7 mx-auto mb-2" style={{ color: "var(--text-muted)" }} />
-              <p className="text-sm font-medium" style={{ color: "var(--text)" }}>Drop photos here — as many as you like</p>
+              <p className="text-sm font-medium" style={{ color: "var(--text)" }}>Drop photos here â€” as many as you like</p>
               <p className="text-xs mt-0.5 mb-3" style={{ color: "var(--text-muted)" }}>JPG, PNG or WEBP, up to 10 MB each, 30 at a time</p>
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" onClick={() => inputRef.current?.click()} className="closet-action closet-action-primary"><Upload className="w-4 h-4" /> Choose photos</button>
@@ -140,9 +140,9 @@ export function BulkUploadModal() {
               </span>
             </div>
 
-            {cutoutsOff && (
-              <p className="text-xs rounded-xl p-3 border" style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}>
-                Background removal is unavailable right now (monthly limit reached), so new pieces are added without cutouts.
+            {jobs.some((j) => j.status === "cutout") && (
+              <p className="text-xs border p-3" style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}>
+                Cutting out the background on your device. The first time it downloads a small helper (about 80 MB), so it can take a minute â€” after that it&apos;s quick.
               </p>
             )}
 
@@ -150,7 +150,7 @@ export function BulkUploadModal() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }} aria-live="polite">
-                    {counts.working > 0 ? `Processing — ${counts.done + counts.review} of ${jobs.length} done` : `${counts.done + counts.review} added${counts.failed ? `, ${counts.failed} failed` : ""}`}
+                    {counts.working > 0 ? `Processing â€” ${counts.done + counts.review} of ${jobs.length} done` : `${counts.done + counts.review} added${counts.failed ? `, ${counts.failed} failed` : ""}`}
                   </p>
                   {counts.done + counts.review > 0 && counts.working === 0 && <button type="button" onClick={() => openReview()} className="text-xs font-semibold underline mr-3 ml-auto" style={{ color: "var(--primary-dark)" }}>Review {counts.done + counts.review} new piece{counts.done + counts.review === 1 ? "" : "s"}</button>}
                   {counts.done > 0 && <button type="button" onClick={clearFinished} className="text-xs font-semibold underline" style={{ color: "var(--primary-dark)" }}>Clear finished</button>}
@@ -162,7 +162,7 @@ export function BulkUploadModal() {
 
           <div className="px-5 py-3 border-t flex items-center justify-between gap-3 shrink-0" style={{ borderColor: "var(--border)" }}>
             <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-              {counts.working > 0 ? "You can close this — uploads keep going in the background." : "Everything is in your wardrobe."}
+              {counts.working > 0 ? "You can close this â€” uploads keep going in the background." : "Everything is in your wardrobe."}
             </p>
             <Dialog.Close asChild><button className="closet-action closet-action-primary">Done</button></Dialog.Close>
           </div>

@@ -2,6 +2,12 @@
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPhoto, uploadBase64, deletePhoto } from "@/lib/supabase/storage";
+import { cutoutBase64, cutoutFromBase64 } from "@/lib/cutout";
+
+// Cut the background off a cropped piece in the browser; if that fails, keep the plain crop.
+async function cutOut(croppedBase64: string): Promise<string> {
+  try { return await cutoutFromBase64(croppedBase64); } catch { return croppedBase64; }
+}
 import type { ClothingItem, OutfitPhoto, SavedOutfit, PlannedOutfit, ShoppingSuggestion, WishlistItem, UserBodyProfile, VirtualTryOnRender } from "@/types";
 
 interface WardrobeState {
@@ -248,11 +254,10 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
 
       const photoUrl = await uploadPhoto(file, user.id);
 
-      // Background removal — non-fatal
+      // Background removal — free, in the browser, non-fatal
       let thumbnailUrl: string | undefined;
       try {
-        const { base64 } = await callApi<{ base64: string }>("/api/remove-bg", { photoUrl });
-        thumbnailUrl = await uploadBase64(base64, user.id);
+        thumbnailUrl = await uploadBase64(await cutoutBase64(file), user.id);
       } catch { /* skip */ }
 
       const { tags } = await callApi<{ tags: ClothingItem["tags"] }>("/api/analyze", { photoUrl });
@@ -336,7 +341,7 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
           category: item.tags.category,
           description: item.name ?? item.tags.category,
         });
-        const cutoutUrl = await uploadBase64(base64, user.id);
+        const cutoutUrl = await uploadBase64(await cutOut(base64), user.id);
         await supabase.from("clothing_items").update({ thumbnail_url: cutoutUrl }).eq("id", item.id);
         set((s) => ({
           items: s.items.map((i) => i.id === item.id ? { ...i, thumbnail_url: cutoutUrl } : i),
@@ -407,7 +412,7 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
                 category: item.tags.category,
                 description: item.name ?? item.tags.category,
               });
-              const cutoutUrl = await uploadBase64(base64, user.id);
+              const cutoutUrl = await uploadBase64(await cutOut(base64), user.id);
               await supabase.from("clothing_items").update({ thumbnail_url: cutoutUrl }).eq("id", item.id);
               set((s) => ({
                 items: s.items.map((i) => i.id === item.id ? { ...i, thumbnail_url: cutoutUrl } : i),
