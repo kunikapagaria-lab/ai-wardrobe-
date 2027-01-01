@@ -12,7 +12,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
       <TopNav isLoggedIn={!!user} />
       {/* Logged-in phones get a bottom tab bar, so leave room for it. */}
       <main className={user ? "pb-20 md:pb-0" : undefined}>{children}</main>
-      <Footer />
+      <Footer isLoggedIn={!!user} />
       {user && <MobileTabBar />}
       {user && <UploadHost />}
     </div>

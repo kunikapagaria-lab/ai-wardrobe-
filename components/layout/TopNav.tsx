@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Home, Shirt, Sparkles, CalendarDays, User, ShoppingBag, LogIn, ChevronDown, DoorOpen, ChartNoAxesColumn } from "lucide-react";
+import { Home, Shirt, Sparkles, CalendarDays, User, ShoppingBag, ChevronDown, DoorOpen, ChartNoAxesColumn } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
+import { toast } from "@/lib/toast";
 
 type NavItem = { href: string; label: string; icon: typeof Home; secondary?: boolean };
 
 const HOME_NAV: NavItem = { href: "/", label: "Home", icon: Home };
-
-const LOGGED_OUT_NAV: NavItem[] = [HOME_NAV, { href: "/login", label: "Live demo", icon: LogIn }];
 
 // Exported so the page-slide transition can derive its left-to-right order
 // from the same source instead of duplicating this list.
@@ -29,11 +29,19 @@ export const LOGGED_IN_NAV: NavItem[] = [
 
 export function TopNav({ isLoggedIn }: { isLoggedIn: boolean }) {
   const pathname = usePathname();
-  const NAV = isLoggedIn ? LOGGED_IN_NAV : LOGGED_OUT_NAV;
+  const NAV = isLoggedIn ? LOGGED_IN_NAV : [];
   const moreItems = NAV.filter((n) => n.secondary);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const moreActive = moreItems.some((n) => pathname.startsWith(n.href));
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Close the menu on outside click or Escape (and on link click, below).
   useEffect(() => {
@@ -45,66 +53,77 @@ export function TopNav({ isLoggedIn }: { isLoggedIn: boolean }) {
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [moreOpen]);
 
-  // The wordmark is home, so Home isn't repeated as a link. Links split around it.
+  // The wordmark is home, so Home isn't repeated as a link.
   const links = NAV.filter((n) => n.href !== "/");
   const primary = links.filter((n) => !n.secondary);
-  const half = Math.ceil(primary.length / 2);
-  const left = primary.slice(0, half);
-  const right = primary.slice(half);
   const isActive = (href: string) => pathname.startsWith(href);
   const linkCls = (active: boolean) => cn("atelier-link", active && "atelier-link-on");
+  // On the signed-in home page the floor colour runs up behind the header.
+  const floating = isLoggedIn && pathname === "/" && !scrolled;
+
+  const signOut = async () => {
+    const { error } = await createClient().auth.signOut();
+    if (error) return toast.error(error.message);
+    // A full page load, so nothing from this account stays cached for the next one.
+    window.location.assign("/");
+  };
 
   return (
-    <header className="sticky top-0 z-20 wardrobe-theme-nav">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 grid grid-cols-[auto_1fr] md:grid-cols-[1fr_auto_1fr] items-center gap-4">
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
-          {left.map(({ href, label }) => (
-            <Link key={href} href={href} className={linkCls(isActive(href))}>{label}</Link>
-          ))}
-        </nav>
+    <header className={cn("sticky top-0 z-20", !floating && "wardrobe-theme-nav")}>
+      <div className="px-4 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4">
+        <Link href="/" className="atelier-wordmark shrink-0" aria-label="WardrobeAI home">Wardrobe</Link>
 
-        <Link href="/" className="atelier-wordmark" aria-label="WardrobeAI home">Wardrobe</Link>
-
-        {/* Phones: every link in one quiet scrolling row. Wider screens: the right half plus a More menu. */}
-        <nav aria-label="Sections" className="flex md:hidden items-center gap-6 overflow-x-auto min-w-0 justify-start pl-4 scrollbar-none">
-          {links.map(({ href, label }) => (
-            <Link key={href} href={href} className={cn(linkCls(isActive(href)), "shrink-0")}>{label}</Link>
-          ))}
-        </nav>
-        <nav aria-label="More sections" className="hidden md:flex items-center justify-end gap-7">
-          {right.map(({ href, label }) => (
-            <Link key={href} href={href} className={linkCls(isActive(href))}>{label}</Link>
-          ))}
-          {moreItems.length > 0 && (
-            <div ref={moreRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setMoreOpen((o) => !o)}
-                aria-expanded={moreOpen}
-                aria-haspopup="menu"
-                className={cn(linkCls(moreActive || moreOpen), "inline-flex items-center gap-1.5")}
-              >
-                More
-                <ChevronDown className={cn("w-3 h-3 transition-transform", moreOpen && "rotate-180")} />
-              </button>
-              {moreOpen && (
-                <div role="menu" className="absolute right-0 top-full mt-3 w-48 border bg-white p-1 z-30" style={{ borderColor: "var(--border)" }}>
-                  {moreItems.map(({ href, label }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      role="menuitem"
-                      onClick={() => setMoreOpen(false)}
-                      className={cn("block px-3 py-2.5 text-[11px] uppercase tracking-[0.18em] transition-colors hover:bg-[var(--primary-light)]", pathname.startsWith(href) ? "text-[var(--text)] font-medium" : "text-[var(--text-secondary)]")}
-                    >
-                      {label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </nav>
+        {!isLoggedIn ? (
+          <nav aria-label="Account" className="flex items-center gap-4 sm:gap-6">
+            <Link href="/login" className="atelier-link">Log in</Link>
+            <Link href="/login?mode=signup" className="closet-action closet-action-primary" style={{ padding: "8px 14px" }}>Sign up</Link>
+          </nav>
+        ) : (
+          <>
+            {/* Phones: every link in one quiet scrolling row. Wider screens: the main ones plus a More menu. */}
+            <nav aria-label="Sections" className="flex md:hidden items-center gap-6 overflow-x-auto min-w-0 scrollbar-none">
+              {links.map(({ href, label }) => (
+                <Link key={href} href={href} className={cn(linkCls(isActive(href)), "shrink-0")}>{label}</Link>
+              ))}
+              <button type="button" onClick={signOut} className="atelier-link shrink-0">Sign out</button>
+            </nav>
+            <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
+              {primary.map(({ href, label }) => (
+                <Link key={href} href={href} className={linkCls(isActive(href))}>{label}</Link>
+              ))}
+              <div ref={moreRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((o) => !o)}
+                  aria-expanded={moreOpen}
+                  aria-haspopup="menu"
+                  className={cn(linkCls(moreActive || moreOpen), "inline-flex items-center gap-1.5")}
+                >
+                  More
+                  <ChevronDown className={cn("w-3 h-3 transition-transform", moreOpen && "rotate-180")} />
+                </button>
+                {moreOpen && (
+                  <div role="menu" className="absolute right-0 top-full mt-3 w-48 border bg-white p-1 z-30" style={{ borderColor: "var(--border)" }}>
+                    {moreItems.map(({ href, label }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        role="menuitem"
+                        onClick={() => setMoreOpen(false)}
+                        className={cn("block px-3 py-2.5 text-[11px] uppercase tracking-[0.18em] transition-colors hover:bg-[var(--primary-light)]", isActive(href) ? "text-[var(--text)] font-medium" : "text-[var(--text-secondary)]")}
+                      >
+                        {label}
+                      </Link>
+                    ))}
+                    <button type="button" role="menuitem" onClick={signOut} className="block w-full text-left px-3 py-2.5 text-[11px] uppercase tracking-[0.18em] border-t text-[var(--text-secondary)] hover:bg-[var(--primary-light)]" style={{ borderColor: "var(--border)" }}>
+                      Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
+            </nav>
+          </>
+        )}
       </div>
     </header>
   );

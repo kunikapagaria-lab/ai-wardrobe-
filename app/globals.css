@@ -800,3 +800,79 @@ body {
 .wardrobe-cupboard-foot { background: var(--text); border-radius: 0; }
 .wardrobe-stage-brand { font-family: var(--font-sans), system-ui, sans-serif; font-weight: 400; font-size: 0.72rem; letter-spacing: 0.4em; text-transform: uppercase; }
 .wd-skip-intro { background: transparent; border: 0; border-bottom: 1px solid var(--text-muted); padding: 2px 0; right: 28px; bottom: 28px; color: var(--text-muted); }
+
+/* ==========================================================================
+   Signed-in home: pieces standing in a line on one floor, each on its own colour.
+   ========================================================================== */
+.look-page { margin-top: -64px; transition: background-color 0.6s ease; }
+.look-room { position: relative; z-index: 2; isolation: isolate; display: flex; flex-direction: column; overflow-x: clip;
+  height: 44svh; min-height: 400px; padding: 112px 0 0; }
+@media (min-width: 768px) { .look-room { min-height: 380px; padding-top: 64px; } }
+.look-floor { position: relative; flex: 1; min-height: 0; margin: 0; touch-action: pan-y; user-select: none; --step: 40vw; --w: 52vw; --lift: 24px; }
+@media (min-width: 768px) { .look-floor { --step: 19vw; --w: min(22vw, 320px); --lift: 48px; } }
+.look-piece { position: absolute; bottom: calc(50px + var(--lift) * (1 - var(--off) * var(--off) / 4)); left: calc(50% + var(--off) * var(--step)); width: var(--w); padding: 0; border: 0; background: none; cursor: pointer;
+  transform-origin: 50% 100%; transition: left 0.6s cubic-bezier(0.22,0.8,0.2,1), bottom 0.6s cubic-bezier(0.22,0.8,0.2,1), transform 0.6s cubic-bezier(0.22,0.8,0.2,1), opacity 0.4s; }
+.look-cutout { object-fit: contain; object-position: bottom; }
+.look-photo { object-fit: contain; object-position: bottom; filter: drop-shadow(0 14px 18px rgba(0,0,0,0.18)); }
+.look-shadow { position: absolute; left: 8%; right: 8%; bottom: -12px; height: 24px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,0.24), transparent 70%); }
+.look-loading { position: absolute; left: 50%; bottom: 50px; width: 220px; height: 80%; transform: translateX(-50%); opacity: 0.5; }
+.look-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 0 24px; }
+.look-label { position: absolute; z-index: 12; bottom: calc(var(--lift) + 14px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.look-label h2 { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text); }
+.look-delete-arm { position: absolute; z-index: 13; left: calc(50% + var(--off) * var(--step)); transform-origin: 50% 100%; display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  transition: left 0.6s cubic-bezier(0.22,0.8,0.2,1), bottom 0.6s cubic-bezier(0.22,0.8,0.2,1), transform 0.6s cubic-bezier(0.22,0.8,0.2,1); }
+.look-delete { padding: 10px 36px 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s 0.3s; }
+/* Shown while the pointer is on the piece, the icon or the space between them. */
+.look-piece:hover + .look-delete-arm .look-delete, .look-piece:focus-visible + .look-delete-arm .look-delete, .look-delete:hover, .look-delete:focus-within { opacity: 1; pointer-events: auto; transition-delay: 0s; }
+/* Touch screens have no hover, so the centre piece keeps its icon there. */
+@media (hover: none) { .look-delete-centre { opacity: 1; pointer-events: auto; } }
+.look-delete-btn { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; border: 1px solid rgba(18,18,18,0.25); background: rgba(255,255,255,0.6); color: var(--text-secondary); cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+.look-delete-btn:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+.look-round { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--text); background: transparent; color: var(--text); cursor: pointer; transition: background-color 0.2s, color 0.2s, transform 0.2s; }
+.look-round:hover:not(:disabled) { background: var(--text); color: var(--background); transform: scale(1.15); }
+.look-round:disabled { background: var(--text); color: var(--background); opacity: 0.6; cursor: default; }
+.look-tools { position: absolute; z-index: 20; top: 68px; right: 20px; display: flex; align-items: stretch; gap: 8px; }
+@media (min-width: 1024px) { .look-tools { right: 40px; } }
+.look-tools .look-filter-btn { height: 100%; min-width: 40px; justify-content: center; padding-inline: 12px; }
+.look-panel { position: absolute; z-index: 30; top: 100%; right: -130px; margin-top: 8px; width: min(300px, calc(100vw - 32px)); max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 14px 30px rgba(0,0,0,0.14); padding: 14px; }
+@media (min-width: 640px) { .look-panel { right: 0; } }
+.look-panel-title { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+.look-option { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 11px; text-transform: capitalize; color: var(--text-secondary); transition: border-color 0.2s, background-color 0.2s, color 0.2s; }
+.look-option:hover { border-color: var(--text); color: var(--text); }
+.look-option[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--background); }
+.look-swatch { flex: none; width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.25); }
+.look-piece { -webkit-user-select: none; user-select: none; }
+.look-piece { touch-action: none; }
+.look-ghost { position: fixed; z-index: 60; width: 140px; height: 160px; object-fit: contain; transform: translate(-50%, -50%) rotate(-3deg); pointer-events: none; filter: drop-shadow(0 18px 16px rgba(0,0,0,0.25)); }
+
+/* The podium under the carousel, on the same floor colour */
+.board { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 20px 24px; }
+@media (min-width: 1024px) { .board { display: block; height: 56svh; min-height: 440px; padding: 0; } }
+.board-floor { position: relative; display: flex; align-items: flex-end; justify-content: center; align-self: stretch; height: 340px; border: 1px dashed transparent; border-radius: 24px; transition: border-color 0.2s, background-color 0.2s; }
+@media (min-width: 1024px) { .board-floor { position: absolute; top: 0; bottom: 16px; left: 300px; right: 300px; height: auto; } }
+.board-floor-ready { border-color: var(--text); background-color: rgba(255,255,255,0.35); }
+.board-stage { position: relative; isolation: isolate; margin-bottom: 10px; }
+.board-plinth { position: absolute; z-index: -1; left: -10%; right: -10%; bottom: -8px; height: 34px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,0.22), transparent 70%); }
+.board-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-secondary); pointer-events: none; }
+.board-loading { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 12px; background: #fff; padding: 8px 14px; border: 1px solid var(--text); border-radius: 12px; }
+.board-picked { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+@media (min-width: 1024px) { .board-picked { position: absolute; left: 40px; bottom: 24px; align-items: flex-start; max-width: 260px; } }
+.board-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; justify-content: center; }
+@media (min-width: 1024px) { .board-chips { justify-content: flex-start; } }
+.board-ai { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+@media (min-width: 1024px) { .board-ai { position: absolute; right: 40px; bottom: 24px; align-items: flex-end; } }
+.board-menu { position: absolute; z-index: 30; bottom: 100%; margin-bottom: 8px; left: 50%; transform: translateX(-50%); width: 190px; max-height: 320px; overflow-y: auto; background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 14px 30px rgba(0,0,0,0.14); padding: 6px; }
+@media (min-width: 1024px) { .board-menu { left: auto; right: 0; transform: none; } }
+.board-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border-radius: 9px; background: none; border: 0; cursor: pointer; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-secondary); }
+.board-menu button:hover, .board-menu button:focus-visible { background: var(--primary-light); color: var(--text); }
+.board-note { width: 240px; font-size: 11px; line-height: 1.5; color: var(--text-secondary); text-align: center; }
+@media (min-width: 1024px) { .board-note { text-align: right; } }
+.board-note-title { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text); margin-bottom: 4px; }
+.board-note-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.board-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; background: none; border: 0; border-bottom: 1px solid currentColor; padding: 1px 0; cursor: pointer; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); transition: opacity 0.2s; }
+.board-link:hover { opacity: 0.6; }
+
+/* Softer corners and a small lift on hover, on this page only */
+.look-page .closet-action, .look-page .closet-chip-piece { border-radius: 12px; transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
+.look-page .closet-action:hover:not(:disabled), .look-page .closet-chip-piece:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.18); }
+@media (prefers-reduced-motion: reduce) { .look-piece, .look-page, .look-page .closet-action:hover:not(:disabled) { transition: none; } }

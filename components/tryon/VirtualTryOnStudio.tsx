@@ -73,7 +73,7 @@ export function VirtualTryOnStudio() {
     setElapsed(0);
     setResult(null);
     try {
-      const render = await runVirtualTryOn(picked.photo_url, picked.tags.category, picked.id);
+      const render = await runVirtualTryOn(picked.thumbnail_url || picked.photo_url, picked.tags.category, picked.id);
       if (render) setResult({ url: render.result_photo_url, simulated: !!render.simulated });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Try-on failed — please try again");

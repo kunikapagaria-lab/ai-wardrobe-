@@ -114,25 +114,26 @@ export const useUploadQueue = create<QueueState>((set, get) => {
         patch(id, { photoUrl });
       }
 
-      let thumbnailUrl = job.thumbnailUrl;
-      if (!thumbnailUrl) {
-        patch(id, { status: "cutout" });
-        try {
-          // Runs in the browser (free) on the file we already have.
-          const base64 = await cutoutBase64(job.file);
-          thumbnailUrl = await uploadBase64(base64, user.id);
-          patch(id, { thumbnailUrl });
-        } catch {
-          // carry on without a cutout — the item is still worth saving
-        }
-      }
-
       let tags = job.tags;
       if (!tags) {
         patch(id, { status: "tagging" });
         tags = (await withRetry(() => callApi<{ tags: ClothingTags }>("/api/analyze", { photoUrl }))).tags;
         patch(id, { tags });
         await sleep(400); // gentle pacing between AI calls
+      }
+
+      // After tagging: the cutout needs to know which garment to keep.
+      let thumbnailUrl = job.thumbnailUrl;
+      if (!thumbnailUrl) {
+        patch(id, { status: "cutout" });
+        try {
+          // Runs in the browser (free) on the file we already have.
+          const base64 = await cutoutBase64(job.file, tags.category);
+          thumbnailUrl = await uploadBase64(base64, user.id);
+          patch(id, { thumbnailUrl });
+        } catch {
+          // carry on without a cutout — the item is still worth saving
+        }
       }
 
       patch(id, { status: "saving" });

@@ -2,12 +2,29 @@
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPhoto, uploadBase64, deletePhoto } from "@/lib/supabase/storage";
-import { cutoutBase64, cutoutFromBase64 } from "@/lib/cutout";
+import { cutoutBase64, cutoutFromBase64, garmentBase64 } from "@/lib/cutout";
+import { sharesLabels } from "@/lib/segment-clothes";
 
-// Cut the background off a cropped piece in the browser; if that fails, keep the plain crop.
-async function cutOut(croppedBase64: string): Promise<string> {
-  try { return await cutoutFromBase64(croppedBase64); } catch { return croppedBase64; }
+// Cutout for one piece of a photo that may show several. `siblings` are the
+// other items from the same photo.
+async function cutOutPiece(photo: Blob | null, item: ClothingItem, siblings: ClothingItem[]): Promise<string> {
+  const { category } = item.tags;
+  // Separate it straight from the full photo, unless another piece would give the same pixels.
+  if (photo && !siblings.some((o) => o.id !== item.id && sharesLabels(category, o.tags.category))) {
+    const piece = await garmentBase64(photo, category);
+    if (piece) return piece;
+  }
+  // Otherwise have the server crop to this piece first.
+  const { base64 } = await callApi<{ base64: string }>("/api/segment-item", {
+    photoUrl: item.photo_url,
+    category,
+    description: item.name ?? category,
+  });
+  // If cutting out the crop fails, keep the plain crop.
+  try { return await cutoutFromBase64(base64, category); } catch { return base64; }
 }
+
+const loadPhoto = (url: string) => fetch(url).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
 import type { ClothingItem, OutfitPhoto, SavedOutfit, PlannedOutfit, ShoppingSuggestion, WishlistItem, UserBodyProfile, VirtualTryOnRender } from "@/types";
 
 interface WardrobeState {
@@ -254,13 +271,13 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
 
       const photoUrl = await uploadPhoto(file, user.id);
 
-      // Background removal — free, in the browser, non-fatal
+      const { tags } = await callApi<{ tags: ClothingItem["tags"] }>("/api/analyze", { photoUrl });
+
+      // Cutout — free, in the browser, non-fatal
       let thumbnailUrl: string | undefined;
       try {
-        thumbnailUrl = await uploadBase64(await cutoutBase64(file), user.id);
+        thumbnailUrl = await uploadBase64(await cutoutBase64(file, tags.category), user.id);
       } catch { /* skip */ }
-
-      const { tags } = await callApi<{ tags: ClothingItem["tags"] }>("/api/analyze", { photoUrl });
 
       const { data, error } = await supabase
         .from("clothing_items")
@@ -287,7 +304,9 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
     const { error } = await supabase.from("clothing_items").delete().eq("id", id);
     if (error) throw new Error(error.message);
 
-    await deletePhoto(item.photo_url);
+    // Pieces from one outfit photo share it, so it stays while anything else still uses it.
+    const shared = !!item.outfit_photo_id || get().items.some((i) => i.id !== id && i.photo_url === item.photo_url);
+    if (!shared) await deletePhoto(item.photo_url);
     if (item.thumbnail_url) await deletePhoto(item.thumbnail_url);
     set((s) => ({ items: s.items.filter((i) => i.id !== id) }));
   },
@@ -335,13 +354,8 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
     let processed = 0;
     for (const item of needsCutout) {
       try {
-        // Use segment-item: crops to just this clothing piece, removes bg, excludes face
-        const { base64 } = await callApi<{ base64: string }>("/api/segment-item", {
-          photoUrl: item.photo_url,
-          category: item.tags.category,
-          description: item.name ?? item.tags.category,
-        });
-        const cutoutUrl = await uploadBase64(await cutOut(base64), user.id);
+        const siblings = get().items.filter((i) => i.photo_url === item.photo_url);
+        const cutoutUrl = await uploadBase64(await cutOutPiece(await loadPhoto(item.photo_url), item, siblings), user.id);
         await supabase.from("clothing_items").update({ thumbnail_url: cutoutUrl }).eq("id", item.id);
         set((s) => ({
           items: s.items.map((i) => i.id === item.id ? { ...i, thumbnail_url: cutoutUrl } : i),
@@ -404,15 +418,10 @@ export const useWardrobeStore = create<WardrobeState>((set, get) => ({
           set((s) => ({ items: [...inserted, ...s.items] }));
           importedCount = inserted.length;
 
-          // Generate individual cutouts asynchronously — crop each piece + remove bg
+          // Generate individual cutouts asynchronously, one per piece
           for (const item of inserted) {
             try {
-              const { base64 } = await callApi<{ base64: string }>("/api/segment-item", {
-                photoUrl,
-                category: item.tags.category,
-                description: item.name ?? item.tags.category,
-              });
-              const cutoutUrl = await uploadBase64(await cutOut(base64), user.id);
+              const cutoutUrl = await uploadBase64(await cutOutPiece(file, item, inserted), user.id);
               await supabase.from("clothing_items").update({ thumbnail_url: cutoutUrl }).eq("id", item.id);
               set((s) => ({
                 items: s.items.map((i) => i.id === item.id ? { ...i, thumbnail_url: cutoutUrl } : i),

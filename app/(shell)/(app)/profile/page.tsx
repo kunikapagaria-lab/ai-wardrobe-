@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Shirt, Images, Bookmark, Moon, LogOut, Loader2, Sparkles } from "lucide-react";
 import { useWardrobeStore } from "@/store/wardrobe";
 import { CATEGORY_LABELS } from "@/lib/utils";
@@ -13,7 +12,6 @@ export default function ProfilePage() {
   const { items, outfitPhotos, savedOutfits, bodyProfile, loading, fetchAll } = useWardrobeStore();
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
   const handleSignOut = async () => {
@@ -22,8 +20,8 @@ export default function ProfilePage() {
       const supabase = createClient();
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      router.push("/");
-      router.refresh();
+      // A full page load, so nothing from this account stays cached for the next one.
+      window.location.assign("/");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't sign out");
       setSigningOut(false);

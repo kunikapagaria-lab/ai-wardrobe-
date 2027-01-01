@@ -10,6 +10,7 @@ import type { ClothingItem } from "@/types";
 export const STAGE_W = 210;
 export const STAGE_H = 310;
 const FLOOR = 296; // where feet / hems meet the podium surface
+const SNAP = 22; // let go this close to its place and a moved piece clicks back in
 
 interface Placed { item: ClothingItem; top: number; h: number; w: number; x: number; z: number }
 
@@ -18,7 +19,12 @@ interface Placed { item: ClothingItem; top: number; h: number; w: number; x: num
  * outerwear overlays the top or dress, the top overlaps the waistband of the
  * bottoms, shoes stand at the feet, bags and jewellery sit at their usual places.
  */
-export function layoutOutfit(pieces: ClothingItem[]): Placed[] {
+export function layoutOutfit(pieces: ClothingItem[], ratios: Record<string, number> = {}): Placed[] {
+  // Shrink a box to the picture drawn inside it, so pieces meet edge to edge instead of floating apart.
+  const fit = (item: ClothingItem, w: number, h: number) => {
+    const r = ratios[item.id];
+    return !r ? { w, h } : w / h > r ? { w: h * r, h } : { w, h: w / r };
+  };
   const by = (slot: Slot) => pieces.filter((p) => slotOf(p) === slot);
   const [outer] = by("outerwear");
   const [top] = by("top");
@@ -37,22 +43,24 @@ export function layoutOutfit(pieces: ClothingItem[]): Placed[] {
 
   // Body block first (relative tops), then shift it as a whole so it stands on the floor / centres.
   const body: Placed[] = [];
-  if (full) body.push({ item: full, top: 0, h: 236 * k, w: 170 * k, x: bx, z: 10 });
-  if (top) body.push({ item: top, top: 0, h: 118 * k, w: 150 * k, x: bx, z: 12 });
-  if (bottom) body.push({ item: bottom, top: top ? 104 * k : 0, h: 156 * k, w: 120 * k, x: bx, z: 11 });
-  if (outer && !apart) body.push({ item: outer, top: -4, h: 150, w: 188, x: 0, z: 30 });
+  if (full) body.push({ item: full, top: 0, ...fit(full, 170 * k, 236 * k), x: bx, z: 10 });
+  const upper = top ? fit(top, 150 * k, 118 * k) : null;
+  if (top && upper) body.push({ item: top, top: 0, ...upper, x: bx, z: 12 });
+  if (bottom) body.push({ item: bottom, top: upper ? upper.h - 14 * k : 0, ...fit(bottom, 120 * k, 156 * k), x: bx, z: 11 });
+  if (outer && !apart) body.push({ item: outer, top: -4, ...fit(outer, 188, 150), x: 0, z: 30 });
 
   const bodyTop = body.length ? Math.min(...body.map((b) => b.top)) : 0;
   const bodyBottom = body.length ? Math.max(...body.map((b) => b.top + b.h)) : 0;
   const blockH = bodyBottom - bodyTop;
-  const target = shoes ? FLOOR - 36 : FLOOR;
+  const feet = shoes ? fit(shoes, 120 * k, 42) : null;
+  const target = feet ? FLOOR - feet.h + 6 : FLOOR;
   // With shoes the body always stands on them; without, a small block (a lone top) centres in the light cone.
   const shift = !shoes && blockH < 200 ? (target + 14 - blockH) / 2 - bodyTop : target - bodyBottom;
   body.forEach((b) => { b.top += shift; });
 
   const out: Placed[] = [...body];
   if (outer && apart) out.push({ item: outer, top: body.length ? Math.min(...body.map((b) => b.top)) + 4 : 60, h: 128, w: 104, x: -72, z: 20 });
-  if (shoes) out.push({ item: shoes, top: FLOOR - 42, h: 42, w: 120 * k, x: bx, z: 14 });
+  if (shoes && feet) out.push({ item: shoes, top: FLOOR - feet.h, ...feet, x: bx, z: 14 });
   const torsoTop = body.length ? Math.min(...body.map((b) => b.top)) : 90;
   if (bag) out.push({ item: bag, top: FLOOR - 120, h: 64, w: 70, x: apart ? 74 : 66, z: 20 });
   accessories.forEach((a, i) => out.push({ item: a, top: FLOOR - 120 + (apart ? 56 : 0) + i * 30, h: 46, w: 60, x: apart ? 74 : -68, z: 20 }));
@@ -74,11 +82,16 @@ export const TRY_PREFIX = "try:";
 export const isTryOn = (item: ClothingItem) => item.id.startsWith(TRY_PREFIX);
 
 export function OutfitStage({ pieces, scale = 1, animate = false, draggable = false }: Props) {
-  const placed = layoutOutfit(pieces);
-  // Drag offsets belong to one particular set of pieces; a different set re-flows the layout, so start fresh.
-  const sig = pieces.map((p) => p.id).join("|");
-  const [moved, setMoved] = useState<{ sig: string; offs: Record<string, { x: number; y: number }> }>({ sig, offs: {} });
-  const offs = moved.sig === sig ? moved.offs : {};
+  const [ratios, setRatios] = useState<Record<string, number>>({});
+  const placed = layoutOutfit(pieces, ratios);
+  const measure = (id: string) => (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+    if (w && h) setRatios((r) => (r[id] ? r : { ...r, [id]: w / h }));
+  };
+  // A piece moved by hand stays where it was put while others come and go; taking it off forgets that.
+  const [offs, setOffs] = useState<Record<string, { x: number; y: number }>>({});
+  const gone = Object.keys(offs).filter((id) => !pieces.some((p) => p.id === id));
+  if (gone.length) setOffs(Object.fromEntries(Object.entries(offs).filter(([id]) => !gone.includes(id))));
   const drag = useRef<{ id: string; sx: number; sy: number; ox: number; oy: number; k: number } | null>(null);
   const [lifted, setLifted] = useState<string | null>(null);
 
@@ -97,9 +110,14 @@ export function OutfitStage({ pieces, scale = 1, animate = false, draggable = fa
     if (!d) return;
     const x = d.ox + (e.clientX - d.sx) / d.k;
     const y = d.oy + (e.clientY - d.sy) / d.k;
-    setMoved((m) => ({ sig, offs: { ...(m.sig === sig ? m.offs : {}), [d.id]: { x, y } } }));
+    setOffs((o) => ({ ...o, [d.id]: { x, y } }));
   };
-  const up = () => { drag.current = null; setLifted(null); };
+  const up = () => {
+    const id = drag.current?.id;
+    if (id) setOffs((o) => (o[id] && Math.hypot(o[id].x, o[id].y) < SNAP ? { ...o, [id]: { x: 0, y: 0 } } : o));
+    drag.current = null;
+    setLifted(null);
+  };
 
   return (
     <div className="closet-outfit" style={{ width: STAGE_W * scale, height: STAGE_H * scale }}>
@@ -112,8 +130,8 @@ export function OutfitStage({ pieces, scale = 1, animate = false, draggable = fa
           const src = item.thumbnail_url ?? item.photo_url;
           const img = (
             // eslint-disable-next-line @next/next/no-img-element -- shop products come from arbitrary retailer CDNs
-            ghost ? <img src={src} alt={item.name ?? item.tags.category} draggable={false} className="w-full h-full object-contain" /> :
-            <Image src={src} alt={item.name ?? item.tags.category} fill sizes="200px" draggable={false} className="object-contain" />
+            ghost ? <img src={src} alt={item.name ?? item.tags.category} draggable={false} onLoad={measure(item.id)} className="w-full h-full object-contain" /> :
+            <Image src={src} alt={item.name ?? item.tags.category} fill sizes="200px" draggable={false} onLoad={measure(item.id)} className="object-contain" />
           );
           const handlers = draggable ? { onPointerDown: (e: React.PointerEvent<HTMLElement>) => down(e, item.id, w), onPointerMove: move, onPointerUp: up, onPointerCancel: up } : {};
           return animate ? (

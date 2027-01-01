@@ -153,14 +153,14 @@ export function HomeContent({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
       <section className="border-t text-center px-4 py-28" style={{ borderColor: "var(--w-border)" }}>
         <h2 className="font-display text-6xl sm:text-7xl leading-[1] mb-10" style={{ color: "var(--w-text)" }}>Step into the <em className="italic">closet.</em></h2>
         <Link
-          href={isLoggedIn ? "/closet" : "/login"}
+          href={isLoggedIn ? "/closet" : "/login?mode=signup"}
           className="inline-flex items-center gap-3 px-9 py-4 text-[11px] tracking-[0.22em] uppercase transition-opacity hover:opacity-85"
           style={{ background: "var(--w-primary)", color: "var(--w-primary-text)" }}
         >
-          {isLoggedIn ? "Open your closet" : "View live demo"}
+          {isLoggedIn ? "Open your closet" : "Create your closet"}
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
-        <p className="text-[11px] tracking-[0.04em] mt-5" style={{ color: "var(--w-text-muted)" }}>No sign-up. A full wardrobe to play with.</p>
+        <p className="text-[11px] tracking-[0.04em] mt-5" style={{ color: "var(--w-text-muted)" }}>Or <Link href="/login" className="underline">try the live demo</Link>, no sign-up needed.</p>
       </section>
     </div>
   );

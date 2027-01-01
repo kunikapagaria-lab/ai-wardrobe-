@@ -1,6 +1,11 @@
+"use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-export function Footer() {
+export function Footer({ isLoggedIn }: { isLoggedIn: boolean }) {
+  // The signed-in home page is a single full-screen floor.
+  if (usePathname() === "/" && isLoggedIn) return null;
+
   return (
     <footer className="mt-16 border-t" style={{ borderColor: "var(--border)" }}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
